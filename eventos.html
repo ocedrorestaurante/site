@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eventos · O Cedro</title>
+<meta name="description" content="Aniversários, confraternizações, eventos de empresa, casamentos e noivados no O Cedro, Votuporanga.">
+<meta name="theme-color" content="#d7ceaf">
+<meta property="og:title" content="Eventos · O Cedro">
+<meta property="og:description" content="Aniversários, confraternizações, eventos de empresa, casamentos e noivados no O Cedro, Votuporanga.">
+<meta property="og:image" content="https://restauranteocedro.com.br/assets/img/hero-logo-poster.jpg">
+<link rel="icon" href="/assets/img/cedro-arvore.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<a class="brand" href="/" aria-label="O Cedro, início"><span class="tree" aria-hidden="true"></span>O CEDRO</a>
+<nav class="tabs" aria-label="Páginas"><a href="/cardapio">Cardápio</a><a href="/reservas">Reservas</a><a href="/eventos" aria-current="page">Eventos</a></nav>
+</header>
+
+<form id="f-evento" class="form" novalidate>
+<div class="intro" style="display:flex;flex-direction:column;gap:10px">
+<p class="eyebrow">EVENTOS NO CEDRO</p>
+<h1 class="serif" style="margin:0;font-size:46px;line-height:.98;letter-spacing:-.03em">O que você<br><span class="it">quer comemorar?</span></h1>
+<p style="margin:0;font-size:15px">Conte um pouco e a Ana Carolina responde pelo WhatsApp com a proposta.</p>
+</div>
+<div class="chips" data-name="tipo" role="group" aria-label="Tipo de evento">
+<button type="button" class="chip" data-v="Aniversário" aria-pressed="true">Aniversário</button><button type="button" class="chip" data-v="Confraternização" aria-pressed="false">Confraternização</button><button type="button" class="chip" data-v="Evento de empresa" aria-pressed="false">Evento de empresa</button><button type="button" class="chip" data-v="Casamento / noivado" aria-pressed="false">Casamento / noivado</button><button type="button" class="chip" data-v="Outro" aria-pressed="false">Outro</button>
+</div>
+<input type="hidden" name="tipo" value="Aniversário">
+<div class="grid2">
+<label class="field">Data<input name="data" type="date"></label>
+<label class="field">Pessoas<input name="pessoas" inputmode="numeric" placeholder="aprox."></label>
+</div>
+<label class="field">Seu nome<input name="nome" autocomplete="name" required></label>
+<label class="field">WhatsApp<input name="whatsapp" type="tel" autocomplete="tel" placeholder="(17) 9 0000-0000" required></label>
+<label class="field">Conte um pouco (opcional)<textarea name="descricao" rows="3" placeholder="Ideia de cardápio, horário, decoração…"></textarea></label>
+<p id="erro-e" class="msg-erro" role="alert" hidden></p>
+<button class="btn" type="submit">Enviar pedido <svg class="arrow" viewBox="0 0 28 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 5h27M22 1l5 4-5 4"/></svg></button>
+<a href="https://wa.me/5517997326503?text=Ol%C3%A1!%20Quero%20saber%20sobre%20eventos%20no%20O%20Cedro." style="text-align:center;font-size:14px;padding:4px 0 8px">ou fale direto no WhatsApp</a>
+</form>
+<section id="ok-e" class="ok" aria-live="polite">
+<span class="tree" aria-hidden="true" style="width:72px;height:66px"></span>
+<h2 class="h2" style="font-size:44px">Pedido <span class="it">enviado.</span></h2>
+<p style="margin:0;font-size:15px">A Ana Carolina vai falar com você pelo WhatsApp.</p>
+</section>
+
+<section aria-label="Os espaços" style="padding:40px 0 8px;display:flex;flex-direction:column;gap:8px">
+<div class="sec-head"><h2 class="h2 reveal" style="font-size:44px">Os espaços</h2></div>
+<div style="margin:0 20px">
+<div class="reveal" style="padding:18px 0;border-bottom:1px solid rgba(61,86,46,.22);display:flex;align-items:baseline;justify-content:space-between;gap:16px"><h3 class="serif" style="margin:0;font-weight:500;font-size:30px;line-height:1">Salão interno</h3><span style="font-size:15px">até 80 pessoas</span></div>
+<div class="reveal" style="padding:18px 0;border-bottom:1px solid rgba(61,86,46,.22);display:flex;align-items:baseline;justify-content:space-between;gap:16px"><h3 class="serif" style="margin:0;font-weight:500;font-size:30px;line-height:1">Deck</h3><span style="font-size:15px">até 40 pessoas</span></div>
+<div class="reveal" style="padding:18px 0;border-bottom:1px solid rgba(61,86,46,.22);display:flex;align-items:baseline;justify-content:space-between;gap:16px"><h3 class="serif" style="margin:0;font-weight:500;font-size:30px;line-height:1">A casa toda</h3><span style="font-size:15px">até 100 pessoas</span></div>
+</div>
+</section>
+
+<section aria-label="Da cozinha e do bar" style="padding:48px 0 56px;display:flex;flex-direction:column;gap:18px">
+<p class="serif reveal" style="margin:0 20px;font-size:30px;line-height:1.1;letter-spacing:-.02em">Acepipes, forno, pratos e bar: <span class="it">a proposta é montada com você.</span></p>
+<div style="overflow:hidden"><div class="drift" style="display:flex;gap:10px;width:max-content;padding:0 20px">
+<img src="/assets/img/v-tabua.webp" alt="" loading="lazy" style="flex:none;width:160px;height:228px;object-fit:cover"><img src="/assets/img/v-pizza-parma.webp" alt="" loading="lazy" style="flex:none;width:160px;height:228px;object-fit:cover"><img src="/assets/img/foto-bar.webp" alt="" loading="lazy" style="flex:none;width:160px;height:228px;object-fit:cover"><img src="/assets/img/v-polvo.webp" alt="" loading="lazy" style="flex:none;width:160px;height:228px;object-fit:cover"><img src="/assets/img/abajur.webp" alt="" loading="lazy" style="flex:none;width:160px;height:228px;object-fit:cover"><img src="/assets/img/v-brie-trufado.webp" alt="" loading="lazy" style="flex:none;width:160px;height:228px;object-fit:cover"><img src="/assets/img/v-tabua.webp" alt="" loading="lazy" style="flex:none;width:160px;height:228px;object-fit:cover"><img src="/assets/img/v-pizza-parma.webp" alt="" loading="lazy" style="flex:none;width:160px;height:228px;object-fit:cover"><img src="/assets/img/foto-bar.webp" alt="" loading="lazy" style="flex:none;width:160px;height:228px;object-fit:cover"><img src="/assets/img/v-polvo.webp" alt="" loading="lazy" style="flex:none;width:160px;height:228px;object-fit:cover"><img src="/assets/img/abajur.webp" alt="" loading="lazy" style="flex:none;width:160px;height:228px;object-fit:cover"><img src="/assets/img/v-brie-trufado.webp" alt="" loading="lazy" style="flex:none;width:160px;height:228px;object-fit:cover">
+</div></div>
+</section>
+<footer class="foot">
+<span class="tree bege" aria-hidden="true" style="width:64px;height:58px"></span>
+<div class="cols">
+<div><a href="/cardapio">Cardápio</a><a href="/cardapio#bar">Bar &amp; Adega</a><a href="/eventos">Eventos</a><a href="/reservas">Reservas</a></div>
+<div><a href="https://www.instagram.com/restauranteocedro">Instagram</a><a href="https://wa.me/5517997326503">WhatsApp</a><a href="https://g.page/r/CQsB7SYLujNOEAE/review">Avaliar no Google</a><a href="https://maps.app.goo.gl/y42mYF9X6WB7jpg3A">Como chegar</a></div>
+</div>
+<p class="small" style="margin:0">Av. Sebastião Vaz de Oliveira, 213 · Votuporanga, SP · 15503-452<br>Jantar de terça a sábado, a partir das 19h.<br>Aqui no Cedro não cobramos a taxa de 10% de serviço.</p>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/config.js"></script>
+<script src="/assets/envios.js"></script>
+<script src="/assets/forms.js"></script>
+<script>CedroForms.evento();</script>
+</div>
+</body>
+</html>

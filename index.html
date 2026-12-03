@@ -3,94 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>O Cedro · Restaurante e bar em Votuporanga</title>
-<meta name="description" content="O Cedro, restaurante, bar e forno em Votuporanga. Gastronomia contemporânea. Reserve sua mesa online.">
-<meta name="theme-color" content="#3d562e">
-<meta property="og:title" content="O Cedro · Restaurante e bar">
-<meta property="og:description" content="Gastronomia contemporânea em Votuporanga. Reserve sua mesa.">
-<link rel="icon" href="/assets/cedro-arvore.svg" type="image/svg+xml">
+<title>O Cedro · Restaurante, bar e forno em Votuporanga</title>
+<meta name="description" content="O Cedro, restaurante, bar e forno em Votuporanga. Cardápio, reservas online e eventos.">
+<meta name="theme-color" content="#d7ceaf">
+<meta property="og:title" content="O Cedro · Restaurante, bar e forno em Votuporanga">
+<meta property="og:description" content="O Cedro, restaurante, bar e forno em Votuporanga. Cardápio, reservas online e eventos.">
+<meta property="og:image" content="https://restauranteocedro.com.br/assets/img/hero-logo-poster.jpg">
+<link rel="icon" href="/assets/img/cedro-arvore.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400&text=OCedroRESTAUNBFX%20%7C&display=swap">
-<style>
-:root{--verde:#3d562e;--vinho:#66031e;--bege:#d7ceaf;--line:rgba(215,206,175,.3)}
-*{box-sizing:border-box}
-html,body{background:var(--verde)}
-body{margin:0;color:var(--bege);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--bege)}
-.wrap{max-width:520px;margin:0 auto}
-.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
-header{padding:64px 24px 32px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
-h1{margin:6px 0 0;font:300 46px/1 Poppins,system-ui,sans-serif}
-.sub{margin:0;font:400 10px/1 Poppins,system-ui,sans-serif;letter-spacing:.3em}
-.dash{width:28px;height:1px;background:var(--bege);opacity:.7;margin:8px 0}
-.tag{margin:0;max-width:300px;font-style:italic;font-size:28px;line-height:1.15}
-.p0{margin:0;font-size:14px}
-.cta{padding:0 24px 28px;display:flex;flex-direction:column;gap:10px}
-.btn{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:999px;background:var(--bege);color:var(--verde);font-size:16px;font-weight:600;text-decoration:none}
-.hint{margin:0;text-align:center;font-size:12px}
-.links{padding:0 24px;display:flex;flex-direction:column;border-top:1px solid var(--line)}
-.lk{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px;border-bottom:1px solid var(--line);text-decoration:none}
-.lk b{display:block;font:400 28px/1.1 "Instrument Serif",Georgia,serif}
-.lk small{display:block;font-size:13px}
-.week{padding:36px 24px 8px;display:flex;flex-direction:column;gap:12px}
-h2{margin:0;font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.card{display:flex;flex-direction:column;gap:6px;padding:18px 16px;border-radius:16px;border:1px solid rgba(215,206,175,.35);text-decoration:none}
-.card.v{background:var(--vinho);border-color:var(--vinho)}
-.card b{font:400 24px/1.05 "Instrument Serif",Georgia,serif}
-.card span{font-size:13px;line-height:1.4}
-.contact{padding:28px 24px 0;display:flex;flex-direction:column}
-.ct{display:flex;align-items:center;gap:14px;min-height:56px;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}
-.ct svg{flex:none}
-.ct small{display:block;font-size:13px;line-height:1.4}
-footer{padding:36px 24px 44px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-.pill{margin:0;font-size:12px;line-height:1.5;color:var(--verde);background:var(--bege);border-radius:999px;padding:6px 12px}
-.addr{margin:0;font-size:12px}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
 <div class="wrap">
-<header>
-<img src="/assets/cedro-arvore.svg" alt="" width="120" height="110">
-<h1>O Cedro</h1>
-<p class="sub">RESTAURANTE | BAR | FORNO</p>
-<span class="dash" aria-hidden="true"></span>
-<p class="tag serif">Gastronomia contemporânea em Votuporanga.</p>
-<p class="p0">Jantar de terça a sábado, a partir das 19h</p>
+<header class="top">
+<a class="brand" href="/" aria-label="O Cedro, início"><span class="tree" aria-hidden="true"></span>O CEDRO</a>
+<nav class="tabs" aria-label="Páginas"><a href="/cardapio">Cardápio</a><a href="/reservas">Reservas</a><a href="/eventos">Eventos</a></nav>
 </header>
 
-<div class="cta">
-<a class="btn" href="/reservas">Reservar mesa</a>
-<p class="hint">Salão interno ou deck · a mesa fica reservada até as 20h</p>
-</div>
-
-<nav class="links" aria-label="Links do O Cedro">
-<a class="lk" href="/cardapio"><span><b>Cardápio</b><small>Acepipes, forno, carnes, massas e sobremesas</small></span><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-<a class="lk" href="/cardapio#bar"><span><b>Bar &amp; Adega</b><small>Drinks, vinhos, espumantes e cervejas</small></span><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-<a class="lk" href="https://wa.me/5517997326503?text=Ol%C3%A1!%20Quero%20saber%20sobre%20eventos%20no%20O%20Cedro."><span><b>Eventos</b><small>Aniversários, confraternizações e empresas</small></span><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-</nav>
-
-<section class="week" aria-label="De terça a quinta">
-<h2>De terça a quinta</h2>
-<div class="cards">
-<a class="card" href="/cardapio#confraria"><b>Menu Confraria</b><span>Entrada + principal a partir de 87</span></a>
-<a class="card v" href="/cardapio#taca"><b>Taça de vinho</b><span>16 a taça · exceto feriados</span></a>
-</div>
+<section aria-label="Abertura" style="position:relative;height:min(78vh,700px);margin:0 8px;overflow:hidden;background:#2f4323">
+<video src="/assets/video/hero-logo.mp4" poster="/assets/img/hero-logo-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Pratos e mesas do O Cedro" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>
 </section>
 
-<section class="contact" aria-label="Contato">
-<a class="ct" href="https://wa.me/5517997326503?text=Ol%C3%A1!"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.1Z"/></svg>WhatsApp · (17) 99732-6503</a>
-<a class="ct" href="https://www.instagram.com/restauranteocedro"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>Instagram · @restauranteocedro</a>
-<a class="ct" href="https://g.page/r/CQsB7SYLujNOEAE/review"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z"/></svg>Avalie a gente no Google</a>
-<a class="ct" href="https://maps.app.goo.gl/y42mYF9X6WB7jpg3A"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Como chegar<small>Av. Sebastião Vaz de Oliveira, 213 · Votuporanga, SP</small></span></a>
+<section aria-label="Da cozinha" style="padding:40px 0 56px;display:flex;flex-direction:column;gap:24px">
+<div class="sec-head"><h2 class="h2 reveal">Da cozinha</h2><a href="/cardapio" style="font-size:15px">Cardápio inteiro</a></div>
+<div class="rail"><div class="drift" style="display:flex;gap:16px;width:max-content;padding:0 20px"><a href="/cardapio" style="flex:none;width:220px;display:flex;flex-direction:column;gap:14px;text-decoration:none"><video src="/assets/video/burrata.mp4" poster="/assets/img/burrata-poster.jpg" autoplay muted loop playsinline preload="none" style="width:220px;height:314px;object-fit:cover"></video><span style="display:flex;flex-direction:column;gap:6px"><span class="serif" style="font-size:26px;line-height:1.1;letter-spacing:-.02em">Antepasto burrata</span><span style="font-size:15px;line-height:1.25">Pesto de manjericão e tomate-cereja</span></span></a><a href="/cardapio" style="flex:none;width:220px;display:flex;flex-direction:column;gap:14px;text-decoration:none"><img src="/assets/img/v-polvo.webp" alt="Polvo al romesco" loading="lazy" width="220" height="314" style="width:220px;height:314px;object-fit:cover"><span style="display:flex;flex-direction:column;gap:6px"><span class="serif" style="font-size:26px;line-height:1.1;letter-spacing:-.02em">Polvo al romesco</span><span style="font-size:15px;line-height:1.25">Batatas ao murro, echalote e romesco</span></span></a><a href="/cardapio" style="flex:none;width:220px;display:flex;flex-direction:column;gap:14px;text-decoration:none"><img src="/assets/img/v-ancho.webp" alt="Ancho tartufato" loading="lazy" width="220" height="314" style="width:220px;height:314px;object-fit:cover"><span style="display:flex;flex-direction:column;gap:6px"><span class="serif" style="font-size:26px;line-height:1.1;letter-spacing:-.02em">Ancho tartufato</span><span style="font-size:15px;line-height:1.25">Risoto de funghi e gema mole</span></span></a><a href="/cardapio" style="flex:none;width:220px;display:flex;flex-direction:column;gap:14px;text-decoration:none"><img src="/assets/img/v-ant-brie.webp" alt="Antepasto brie" loading="lazy" width="220" height="314" style="width:220px;height:314px;object-fit:cover"><span style="display:flex;flex-direction:column;gap:6px"><span class="serif" style="font-size:26px;line-height:1.1;letter-spacing:-.02em">Antepasto brie</span><span style="font-size:15px;line-height:1.25">Figos, presunto Parma e mel</span></span></a><a href="/cardapio" style="flex:none;width:220px;display:flex;flex-direction:column;gap:14px;text-decoration:none"><img src="/assets/img/v-brie-trufado.webp" alt="Brie no forno" loading="lazy" width="220" height="314" style="width:220px;height:314px;object-fit:cover"><span style="display:flex;flex-direction:column;gap:6px"><span class="serif" style="font-size:26px;line-height:1.1;letter-spacing:-.02em">Brie no forno</span><span style="font-size:15px;line-height:1.25">Envolto na massa de pizza</span></span></a><a href="/cardapio" style="flex:none;width:220px;display:flex;flex-direction:column;gap:14px;text-decoration:none"><img src="/assets/img/v-carvalho.webp" alt="Carvalho" loading="lazy" width="220" height="314" style="width:220px;height:314px;object-fit:cover"><span style="display:flex;flex-direction:column;gap:6px"><span class="serif" style="font-size:26px;line-height:1.1;letter-spacing:-.02em">Carvalho</span><span style="font-size:15px;line-height:1.25">Filé-mignon e risoto de brie</span></span></a><a href="/cardapio" style="flex:none;width:220px;display:flex;flex-direction:column;gap:14px;text-decoration:none"><img src="/assets/img/v-tabua.webp" alt="Tábua do Cedro" loading="lazy" width="220" height="314" style="width:220px;height:314px;object-fit:cover"><span style="display:flex;flex-direction:column;gap:6px"><span class="serif" style="font-size:26px;line-height:1.1;letter-spacing:-.02em">Tábua do Cedro</span><span style="font-size:15px;line-height:1.25">Burrata, brie, Parma e romesco</span></span></a><a href="/cardapio" aria-hidden="true" tabindex="-1" style="flex:none;width:220px;display:flex;flex-direction:column;gap:14px;text-decoration:none"><video src="/assets/video/burrata.mp4" poster="/assets/img/burrata-poster.jpg" autoplay muted loop playsinline preload="none" style="width:220px;height:314px;object-fit:cover"></video><span style="display:flex;flex-direction:column;gap:6px"><span class="serif" style="font-size:26px;line-height:1.1;letter-spacing:-.02em">Antepasto burrata</span><span style="font-size:15px;line-height:1.25">Pesto de manjericão e tomate-cereja</span></span></a><a href="/cardapio" aria-hidden="true" tabindex="-1" style="flex:none;width:220px;display:flex;flex-direction:column;gap:14px;text-decoration:none"><img src="/assets/img/v-polvo.webp" alt="" loading="lazy" width="220" height="314" style="width:220px;height:314px;object-fit:cover"><span style="display:flex;flex-direction:column;gap:6px"><span class="serif" style="font-size:26px;line-height:1.1;letter-spacing:-.02em">Polvo al romesco</span><span style="font-size:15px;line-height:1.25">Batatas ao murro, echalote e romesco</span></span></a><a href="/cardapio" aria-hidden="true" tabindex="-1" style="flex:none;width:220px;display:flex;flex-direction:column;gap:14px;text-decoration:none"><img src="/assets/img/v-ancho.webp" alt="" loading="lazy" width="220" height="314" style="width:220px;height:314px;object-fit:cover"><span style="display:flex;flex-direction:column;gap:6px"><span class="serif" style="font-size:26px;line-height:1.1;letter-spacing:-.02em">Ancho tartufato</span><span style="font-size:15px;line-height:1.25">Risoto de funghi e gema mole</span></span></a><a href="/cardapio" aria-hidden="true" tabindex="-1" style="flex:none;width:220px;display:flex;flex-direction:column;gap:14px;text-decoration:none"><img src="/assets/img/v-ant-brie.webp" alt="" loading="lazy" width="220" height="314" style="width:220px;height:314px;object-fit:cover"><span style="display:flex;flex-direction:column;gap:6px"><span class="serif" style="font-size:26px;line-height:1.1;letter-spacing:-.02em">Antepasto brie</span><span style="font-size:15px;line-height:1.25">Figos, presunto Parma e mel</span></span></a><a href="/cardapio" aria-hidden="true" tabindex="-1" style="flex:none;width:220px;display:flex;flex-direction:column;gap:14px;text-decoration:none"><img src="/assets/img/v-brie-trufado.webp" alt="" loading="lazy" width="220" height="314" style="width:220px;height:314px;object-fit:cover"><span style="display:flex;flex-direction:column;gap:6px"><span class="serif" style="font-size:26px;line-height:1.1;letter-spacing:-.02em">Brie no forno</span><span style="font-size:15px;line-height:1.25">Envolto na massa de pizza</span></span></a><a href="/cardapio" aria-hidden="true" tabindex="-1" style="flex:none;width:220px;display:flex;flex-direction:column;gap:14px;text-decoration:none"><img src="/assets/img/v-carvalho.webp" alt="" loading="lazy" width="220" height="314" style="width:220px;height:314px;object-fit:cover"><span style="display:flex;flex-direction:column;gap:6px"><span class="serif" style="font-size:26px;line-height:1.1;letter-spacing:-.02em">Carvalho</span><span style="font-size:15px;line-height:1.25">Filé-mignon e risoto de brie</span></span></a><a href="/cardapio" aria-hidden="true" tabindex="-1" style="flex:none;width:220px;display:flex;flex-direction:column;gap:14px;text-decoration:none"><img src="/assets/img/v-tabua.webp" alt="" loading="lazy" width="220" height="314" style="width:220px;height:314px;object-fit:cover"><span style="display:flex;flex-direction:column;gap:6px"><span class="serif" style="font-size:26px;line-height:1.1;letter-spacing:-.02em">Tábua do Cedro</span><span style="font-size:15px;line-height:1.25">Burrata, brie, Parma e romesco</span></span></a></div></div>
 </section>
 
-<footer>
-<p class="pill">Aqui no Cedro não cobramos a taxa de 10% de serviço.</p>
-<p class="addr">O Cedro · Restaurante e bar<br>Av. Sebastião Vaz de Oliveira, 213 · Votuporanga, SP · 15503-452</p>
+<section aria-label="Conheça o salão" style="padding:0 0 48px;display:flex;flex-direction:column;gap:18px">
+<div class="sec-head" style="flex-direction:column;align-items:flex-start;gap:8px"><h2 class="h2 reveal">Conheça o salão</h2><p style="margin:0;font-size:15px">Salão interno, deck e a casa à noite.</p></div>
+<div class="rail" style="display:flex;gap:10px;padding:0 20px;scroll-snap-type:x mandatory"><button type="button" class="g-item" data-i="0" data-src="/assets/video/video-fachada.mp4" data-poster="/assets/img/video-fachada.jpg" data-video="1" data-alt="Fachada do O Cedro à noite" aria-label="Ver foto maior: Fachada do O Cedro à noite" style="flex:none;width:230px;height:320px;padding:0;border:0;background:var(--verde);cursor:zoom-in;scroll-snap-align:start;overflow:hidden"><video src="/assets/video/video-fachada.mp4" poster="/assets/img/video-fachada.jpg" autoplay muted loop playsinline preload="none" style="width:100%;height:100%;object-fit:cover"></video></button><button type="button" class="g-item" data-i="1" data-src="/assets/img/por-do-sol.webp" data-poster="/assets/img/por-do-sol.webp" data-video="0" data-alt="Pôr do sol no O Cedro" aria-label="Ver foto maior: Pôr do sol no O Cedro" style="flex:none;width:230px;height:320px;padding:0;border:0;background:var(--verde);cursor:zoom-in;scroll-snap-align:start;overflow:hidden"><img src="/assets/img/por-do-sol.webp" alt="Pôr do sol no O Cedro" loading="lazy" style="width:100%;height:100%;object-fit:cover"></button><button type="button" class="g-item" data-i="2" data-src="/assets/img/salao-dia.webp" data-poster="/assets/img/salao-dia.webp" data-video="0" data-alt="Salão do O Cedro durante o dia" aria-label="Ver foto maior: Salão do O Cedro durante o dia" style="flex:none;width:230px;height:320px;padding:0;border:0;background:var(--verde);cursor:zoom-in;scroll-snap-align:start;overflow:hidden"><img src="/assets/img/salao-dia.webp" alt="Salão do O Cedro durante o dia" loading="lazy" style="width:100%;height:100%;object-fit:cover"></button><button type="button" class="g-item" data-i="3" data-src="/assets/img/salao-noite-1.webp" data-poster="/assets/img/salao-noite-1.webp" data-video="0" data-alt="Salão à noite" aria-label="Ver foto maior: Salão à noite" style="flex:none;width:230px;height:320px;padding:0;border:0;background:var(--verde);cursor:zoom-in;scroll-snap-align:start;overflow:hidden"><img src="/assets/img/salao-noite-1.webp" alt="Salão à noite" loading="lazy" style="width:100%;height:100%;object-fit:cover"></button><button type="button" class="g-item" data-i="4" data-src="/assets/img/fachada-noite-2.webp" data-poster="/assets/img/fachada-noite-2.webp" data-video="0" data-alt="Deck à noite" aria-label="Ver foto maior: Deck à noite" style="flex:none;width:230px;height:320px;padding:0;border:0;background:var(--verde);cursor:zoom-in;scroll-snap-align:start;overflow:hidden"><img src="/assets/img/fachada-noite-2.webp" alt="Deck à noite" loading="lazy" style="width:100%;height:100%;object-fit:cover"></button><button type="button" class="g-item" data-i="5" data-src="/assets/img/externo-1.webp" data-poster="/assets/img/externo-1.webp" data-video="0" data-alt="Área externa" aria-label="Ver foto maior: Área externa" style="flex:none;width:230px;height:320px;padding:0;border:0;background:var(--verde);cursor:zoom-in;scroll-snap-align:start;overflow:hidden"><img src="/assets/img/externo-1.webp" alt="Área externa" loading="lazy" style="width:100%;height:100%;object-fit:cover"></button><button type="button" class="g-item" data-i="6" data-src="/assets/img/salao-noite-2.webp" data-poster="/assets/img/salao-noite-2.webp" data-video="0" data-alt="Salão e bar à noite" aria-label="Ver foto maior: Salão e bar à noite" style="flex:none;width:230px;height:320px;padding:0;border:0;background:var(--verde);cursor:zoom-in;scroll-snap-align:start;overflow:hidden"><img src="/assets/img/salao-noite-2.webp" alt="Salão e bar à noite" loading="lazy" style="width:100%;height:100%;object-fit:cover"></button><button type="button" class="g-item" data-i="7" data-src="/assets/img/abajur.webp" data-poster="/assets/img/abajur.webp" data-video="0" data-alt="Abajur aceso na mesa" aria-label="Ver foto maior: Abajur aceso na mesa" style="flex:none;width:230px;height:320px;padding:0;border:0;background:var(--verde);cursor:zoom-in;scroll-snap-align:start;overflow:hidden"><img src="/assets/img/abajur.webp" alt="Abajur aceso na mesa" loading="lazy" style="width:100%;height:100%;object-fit:cover"></button><button type="button" class="g-item" data-i="8" data-src="/assets/img/externo-2.webp" data-poster="/assets/img/externo-2.webp" data-video="0" data-alt="Área externa" aria-label="Ver foto maior: Área externa" style="flex:none;width:230px;height:320px;padding:0;border:0;background:var(--verde);cursor:zoom-in;scroll-snap-align:start;overflow:hidden"><img src="/assets/img/externo-2.webp" alt="Área externa" loading="lazy" style="width:100%;height:100%;object-fit:cover"></button><button type="button" class="g-item" data-i="9" data-src="/assets/img/fachada-noite.webp" data-poster="/assets/img/fachada-noite.webp" data-video="0" data-alt="Entrada do O Cedro à noite" aria-label="Ver foto maior: Entrada do O Cedro à noite" style="flex:none;width:230px;height:320px;padding:0;border:0;background:var(--verde);cursor:zoom-in;scroll-snap-align:start;overflow:hidden"><img src="/assets/img/fachada-noite.webp" alt="Entrada do O Cedro à noite" loading="lazy" style="width:100%;height:100%;object-fit:cover"></button></div>
+<p class="small" style="margin:0 20px">Arraste para o lado · toque para ver maior</p>
+</section>
+
+<dialog id="lb" aria-label="Foto" style="width:100%;max-width:560px;height:100%;max-height:100%;margin:auto;padding:0;border:0;background:rgba(20,16,12,.96);color:var(--bege)">
+<div style="height:100%;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-size:14px"><span id="lb-n"></span><button type="button" id="lb-x" aria-label="Fechar" style="width:44px;height:44px;border:1px solid rgba(215,206,175,.5);background:transparent;color:var(--bege);font-size:20px;cursor:pointer">✕</button></div>
+<div id="lb-m" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8px"></div>
+<div class="grid2" style="padding:12px 16px 20px"><button type="button" id="lb-p" style="height:48px;border:1px solid rgba(215,206,175,.5);background:transparent;color:var(--bege);cursor:pointer">← Anterior</button><button type="button" id="lb-f" style="height:48px;border:0;background:var(--bege);color:var(--verde);font-weight:500;cursor:pointer">Próxima →</button></div>
+</div>
+</dialog>
+<footer class="foot">
+<span class="tree bege" aria-hidden="true" style="width:64px;height:58px"></span>
+<div class="cols">
+<div><a href="/cardapio">Cardápio</a><a href="/cardapio#bar">Bar &amp; Adega</a><a href="/eventos">Eventos</a><a href="/reservas">Reservas</a></div>
+<div><a href="https://www.instagram.com/restauranteocedro">Instagram</a><a href="https://wa.me/5517997326503">WhatsApp</a><a href="https://g.page/r/CQsB7SYLujNOEAE/review">Avaliar no Google</a><a href="https://maps.app.goo.gl/y42mYF9X6WB7jpg3A">Como chegar</a></div>
+</div>
+<p class="small" style="margin:0">Av. Sebastião Vaz de Oliveira, 213 · Votuporanga, SP · 15503-452<br>Jantar de terça a sábado, a partir das 19h.<br>Aqui no Cedro não cobramos a taxa de 10% de serviço.</p>
 </footer>
+<script>
+(function(){var it=[].slice.call(document.querySelectorAll('.g-item')),d=document.getElementById('lb'),m=document.getElementById('lb-m'),n=document.getElementById('lb-n'),c=0;
+function show(i){c=(i+it.length)%it.length;var b=it[c];m.innerHTML='';var e;if(b.dataset.video==='1'){e=document.createElement('video');e.src=b.dataset.src;e.poster=b.dataset.poster;e.autoplay=e.muted=e.loop=e.playsInline=true;}else{e=document.createElement('img');e.src=b.dataset.src;e.alt=b.dataset.alt;}e.style.cssText='max-width:100%;max-height:100%;object-fit:contain';m.appendChild(e);n.textContent=(c+1)+' de '+it.length;}
+it.forEach(function(b,i){b.addEventListener('click',function(){show(i);d.showModal();});});
+document.getElementById('lb-x').onclick=function(){d.close();};document.getElementById('lb-p').onclick=function(){show(c-1);};document.getElementById('lb-f').onclick=function(){show(c+1);};
+d.addEventListener('close',function(){m.innerHTML='';});})();
+</script>
 </div>
 </body>
 </html>
