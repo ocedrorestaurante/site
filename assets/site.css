@@ -61,6 +61,8 @@ fieldset{min-width:0}
 .foot a{color:var(--bege);text-decoration:none}
 .foot .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;font-size:15px;line-height:1.9}
 .foot .cols div{display:flex;flex-direction:column}
+.foot .credito{margin:0;padding-top:16px;border-top:1px solid rgba(215,206,175,.25);font-size:12px;letter-spacing:.02em;opacity:.75}
+.foot .credito a{text-decoration:underline;text-underline-offset:3px}
 
 /* garante que elementos com o atributo hidden (ex.: formulário depois de enviado) somem */
 [hidden]{display:none !important}
@@ -96,4 +98,5 @@ fieldset{min-width:0}
 .foot{display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:64px;padding:56px 40px 72px}
 .foot .cols{grid-template-columns:repeat(2,max-content);gap:64px}
 .foot>p.small{text-align:right}
+.foot .credito{grid-column:1/-1}
 }
