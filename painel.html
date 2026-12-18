@@ -14,7 +14,12 @@
 .stepper output{min-width:42px;text-align:center;font-family:var(--mono);font-size:19px}
 .free-map .tbl{cursor:grab}.free-map svg{touch-action:none}
 .t-name{font-size:13px;fill:var(--fg);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--paper);stroke-width:4px}
-#svList button.del{color:var(--bad)}</style>
+#svList button.del{color:var(--bad)}
+.wx{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.wx-h{display:grid;gap:2px;justify-items:center;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:12px;color:var(--muted)}
+.wx-h .ic{font-size:22px;line-height:1.1}.wx-h strong{font-family:var(--mono);font-size:17px;color:var(--fg)}
+.wx-h .rain{font-family:var(--mono);color:var(--salao)}.wx-h.wet{border-color:var(--warn);background:#fdf6e9}
+.wx>.hint{grid-column:1/-1}</style>
 </head>
 <body>
 <div class="wrap">
@@ -45,6 +50,11 @@
             <div class="kpi">Link de reserva<strong id="kLink">—</strong></div>
           </div>
           <div><div class="bar"><i id="barFill"></i><b style="left:75%"></b></div><p class="hint">Linha amarela = 75% do salão (51 lugares). Acima disso o link fecha.</p></div>
+        </div>
+        <div class="card" id="wxCard">
+          <div class="row" style="align-items:center;margin-bottom:8px"><h2 style="margin:0">Tempo na noite</h2><span style="flex:1"></span><span id="wxDeck"></span></div>
+          <div id="wxBody" class="wx"><p class="hint" style="margin:0">Carregando previsão…</p></div>
+          <p class="hint" id="wxNote">Votuporanga, das 19h às 23h · fonte: Open-Meteo</p>
         </div>
         <div id="suggBox" style="display:grid;gap:8px"></div>
         <div class="card">
@@ -221,7 +231,7 @@ async function load(){
   NS_COUNT={};
   if(phones.length){const {data}=await sb.from("reservas").select("telefone,dia").eq("status","nao_veio").in("telefone",phones);
     (data||[]).forEach(x=>{if(x.dia!==gDay)NS_COUNT[x.telefone]=(NS_COUNT[x.telefone]||0)+1;});}
-  render();
+  render();wxRender();
 }
 async function upd(table,id,patch){const {error}=await sb.from(table).update(patch).eq("id",id);if(error){toast("Não salvou: "+error.message);return false;}return true;}
 let lateWarned="";
@@ -283,6 +293,28 @@ function start(){
     .subscribe();
 }
 $("gDate").onchange=e=>{gDay=e.target.value;picked=null;selT=null;load();};
+
+// ---------- previsão do tempo (Open-Meteo, grátis e sem chave) ----------
+const WX_URL="https://api.open-meteo.com/v1/forecast?latitude=-20.42&longitude=-49.97&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&forecast_days=16&timezone=America%2FSao_Paulo";
+let WX=null, wxAt=0;
+function wxIcon(c){return c===0?["☀️","céu limpo"]:c<=2?["⛅","poucas nuvens"]:c===3?["☁️","nublado"]:c<=48?["🌫️","neblina"]:c<=57?["🌦️","garoa"]:c<=67?["🌧️","chuva"]:c<=77?["🌨️","neve"]:c<=82?["🌧️","pancadas de chuva"]:["⛈️","tempestade"];}
+async function wxLoad(){
+  if(WX&&Date.now()-wxAt<30*60e3)return;
+  try{const r=await fetch(WX_URL);if(!r.ok)throw 0;WX=(await r.json()).hourly;wxAt=Date.now();}catch(e){if(!WX)WX=false;}
+}
+async function wxRender(){
+  await wxLoad();
+  const body=$("wxBody"),deck=$("wxDeck");deck.innerHTML="";
+  if(WX===false){body.innerHTML=`<p class="hint" style="margin:0">Não deu para carregar a previsão agora. Confira a internet.</p>`;return;}
+  const hrs=["19","20","21","22","23"].map(h=>WX.time.indexOf(`${gDay}T${h}:00`)).filter(i=>i>=0);
+  if(!hrs.length){body.innerHTML=`<p class="hint" style="margin:0">A previsão sai até 16 dias antes. Para essa noite ainda não tem.</p>`;return;}
+  const prob=i=>WX.precipitation_probability[i]??0, mm=i=>WX.precipitation[i]??0;
+  body.innerHTML=hrs.map(i=>{const [ic,txt]=wxIcon(WX.weather_code[i]);const wet=prob(i)>=50||mm(i)>=0.5;
+    return `<div class="wx-h ${wet?"wet":""}" title="${txt}"><span>${WX.time[i].slice(11,13)}h</span><span class="ic">${ic}</span><strong>${Math.round(WX.temperature_2m[i])}°</strong><span class="rain">💧${prob(i)}%</span></div>`;}).join("");
+  const maxP=Math.max(...hrs.map(prob)), sumMm=hrs.reduce((a,i)=>a+mm(i),0);
+  deck.innerHTML=maxP>=60||sumMm>=1?`<span class="status s-closed">Deck: chuva provável</span>`:maxP>=30?`<span class="status s-warn">Deck: pode chover</span>`:`<span class="status s-open">Deck: tempo firme</span>`;
+}
+setInterval(wxRender,30*60e3);
 
 // ---------- regras ----------
 const active=r=>r.status!=="cancelada"&&r.status!=="nao_veio";
