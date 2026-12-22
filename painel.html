@@ -251,6 +251,11 @@
         <div class="list" id="excList"></div>
       </div>
       <div class="card form">
+        <h2 style="margin:0">Deck para quem chega sem reserva</h2>
+        <p class="hint" style="margin:0">O link para de reservar o deck quando sobra essa quantidade de lugares. Vale para todas as noites. O deck tem 38 lugares.</p>
+        <div class="row" style="align-items:end"><label for="dgN">Lugares guardados<input id="dgN" type="number" inputmode="numeric" min="0" max="38"></label><button class="primary" id="dgOk" style="flex:0 0 auto">Salvar</button></div>
+      </div>
+      <div class="card form">
         <h2 style="margin:0">Aviso no celular</h2>
         <p style="margin:0">Receba um aviso no celular a cada reserva feita pelo link e a cada pedido de evento, mesmo com o painel fechado.</p>
         <ol style="margin:0;padding-left:20px;display:grid;gap:6px">
@@ -327,6 +332,10 @@ $("lPass").addEventListener("keydown",e=>{if(e.key==="Enter")$("lBtn").click();}
 $("logout").onclick=async()=>{await sb.auth.signOut();if(chan)sb.removeChannel(chan);location.reload();};
 
 // ---------- dados ----------
+let GUARDA=12; // lugares do deck que o link não reserva, para quem chega sem reserva (Ajustes)
+async function loadGuarda(){const {data}=await sb.from("config").select("valor").eq("chave","deck_guardado").maybeSingle();if(data)GUARDA=+data.valor;$("dgN").value=GUARDA;}
+function linkSt(sal,deck,parado,pre=""){const s=!parado&&sal<LIMIT,d=deck<CAP.deck-GUARDA,t=s&&d?["open","aberto"]:s?["warn","só salão"]:d?["warn","só deck"]:["closed","fechado"];
+  return `<span class="status s-${t[0]}">${pre||""}${pre?t[1]:t[1][0].toUpperCase()+t[1].slice(1)}</span>`;}
 let PARADO=false; // reservas do salão interno paradas no link, só na noite aberta
 async function load(){
   const [r,w,e,mp,pend]=await Promise.all([
@@ -394,7 +403,7 @@ function start(){
   buildNights();loadExc();loadSaloes();
   $("exDate").min=spDate(0);
   $("nfTime").innerHTML=TIMES.map(t=>`<option>${t}</option>`).join("");
-  load().then(cutoff);
+  loadGuarda().then(load).then(cutoff);
   setInterval(cutoff,60000);
   chan=sb.channel("painel")
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"reservas"},p=>{if(p.new.origem==="link")toast(`Nova reserva: ${p.new.nome}, ${p.new.pessoas} pessoa(s), ${p.new.dia.split("-").reverse().slice(0,2).join("/")} ${p.new.horario}`);load();})
@@ -558,6 +567,11 @@ $("parar").onclick=async()=>{const dia=gDay,volta=PARADO;$("parar").disabled=tru
   if(error){toast("Não salvou: "+error.message);return;}
   toast(volta?`O link voltou a aceitar reservas do salão em ${fmtDia(dia)}.`:`Salão parado no link em ${fmtDia(dia)}. As reservas já feitas continuam, e o deck segue aberto.`);load();};
 
+$("dgOk").onclick=async()=>{const n=Number($("dgN").value);if($("dgN").value===""||!Number.isInteger(n)||n<0||n>CAP.deck){toast(`Digite um número de 0 a ${CAP.deck}.`);return;}
+  const {data,error}=await sb.from("config").update({valor:String(n)}).eq("chave","deck_guardado").select("chave");
+  if(error||!data?.length){toast("Não salvou: "+(error?.message||"tente de novo."));return;}
+  GUARDA=n;render();toast(`${n} lugares do deck guardados. O link reserva até ${CAP.deck-n}.`);};
+
 // ---------- tela ----------
 function render(){
   const sal=seats("salao"),deck=seats("deck");
@@ -565,7 +579,7 @@ function render(){
   $("barFill").style.width=Math.min(100,sal/CAP.salao*100)+"%";
   $("parar").textContent=PARADO?"Voltar a receber no salão":"Parar reservas do salão";$("parar").classList.toggle("on",PARADO);$("parar").setAttribute("aria-pressed",PARADO);
   $("parar").hidden=gDay<spDate(0);
-  $("kLink").innerHTML=PARADO&&sal<LIMIT?`<span class="status s-warn">Só deck</span>`:sal<LIMIT?`<span class="status s-open">Aberto</span>`:sal>=CAP.salao?`<span class="status s-closed">Fechado</span>`:`<span class="status s-warn">Só WhatsApp</span>`;
+  $("kLink").innerHTML=linkSt(sal,deck,PARADO);
   $("suggBox").innerHTML=suggestions().map(({w,t})=>`<div class="sugg"><p><strong>Mesa ${t.id}</strong> (${t.seats} lugares) livre → <strong>${esc(w.nome)}</strong>, ${w.pessoas} pessoa(s), no ${w.onde==="deck"?"deck":"balcão"} desde ${w.chegada}</p><button class="primary" data-w="${w.id}" data-t="${t.id}">Encaixar</button></div>`).join("");
   const byTime=(a,b)=>a.horario.localeCompare(b.horario);
   const grpWait=R.filter(r=>r.status==="aguardando"&&!isLate(r)).sort(byTime);
@@ -913,7 +927,7 @@ let tab="noite";
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(!b)return;showTab(b.dataset.tab);});
 function showTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
   document.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==t);
-  if(t==="agenda")loadUp();if(t==="canceladas")loadCanc();if(t==="relatorio")loadReport();if(t==="ajustes"){loadExc();loadNtfy();}}
+  if(t==="agenda")loadUp();if(t==="canceladas")loadCanc();if(t==="relatorio")loadReport();if(t==="ajustes"){loadExc();loadNtfy();loadGuarda();}}
 function goNight(d){gDay=d;picked=null;buildNights().then(()=>{if(![...$("gDate").options].some(o=>o.value===d))$("gDate").insertAdjacentHTML("beforeend",`<option value="${d}">${fmtDia(d)}</option>`);$("gDate").value=d;});showTab("noite");load();}
 
 // ---------- agenda: próximas noites ----------
@@ -933,7 +947,7 @@ async function loadUp(){
   const by={};(rows||[]).forEach(r=>{const x=by[r.dia]||(by[r.dia]={n:0,sal:0,deck:0});x.n++;x[r.area==="deck"?"deck":"sal"]+=r.pessoas;});
   const days=[...new Set([...(open||[]),...Object.keys(by)])].sort();
   $("upList").innerHTML=days.length?days.map(d=>{const x=by[d]||{n:0,sal:0,deck:0};const isOpen=(open||[]).includes(d);
-    const st=!isOpen?`<span class="status s-closed">Fechado</span>`:x.sal>=CAP.salao?`<span class="status s-closed">Salão lotado</span>`:x.sal>=LIMIT?`<span class="status s-warn">Link fechado</span>`:parados.has(d)?`<span class="status s-warn">Link só deck</span>`:`<span class="status s-open">Link aberto</span>`;
+    const st=!isOpen?`<span class="status s-closed">Fechado</span>`:linkSt(x.sal,x.deck,parados.has(d),"Link: ");
     return `<div class="item" data-go="${d}" style="cursor:pointer"><span class="who">${fmtDia(d)}${d===de?" · hoje":""}</span>${st}
       <span class="meta">${x.n} reserva(s) · ${x.sal+x.deck} pessoas (salão ${x.sal}/${CAP.salao}, deck ${x.deck}/${CAP.deck})</span>
       <div style="grid-column:1/-1;display:flex;gap:2px"><div class="hbar" style="width:${Math.min(100,x.sal/CAP.salao*100)}%"></div></div></div>`;}).join(""):`<p class="hint">Nada nas próximas semanas.</p>`;

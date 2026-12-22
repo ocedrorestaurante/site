@@ -52,19 +52,24 @@
       function texto() { var o = dados(f); return dataBonita(o.data) + ' · ' + o.pessoas + (o.pessoas === '1' ? ' pessoa' : ' pessoas') + ' · ' + o.horario.replace(':', 'h') + ' · ' + (o.local === 'deck' ? 'deck' : 'salão interno'); }
       function resumo() { r.textContent = texto(); }
       f.addEventListener('change', resumo); resumo();
-      // Salão parado pela equipe nesse dia: deixa só o deck disponível e explica.
+      // Área sem reserva online nesse dia (cheia ou parada pela equipe): desliga o botão e explica.
       var bSal = f.querySelector('[data-name=local] [data-v=salao]'), bDeck = f.querySelector('[data-name=local] [data-v=deck]');
-      var avisoSal = document.getElementById('salao-parado'), diaVisto = '', trocou = false;
-      async function verSalao() {
-        var dia = inData.value; if (dia === diaVisto || typeof window.salaoParado !== 'function') return;
-        diaVisto = dia; var parado = false;
-        try { parado = await window.salaoParado(dia); } catch (x) { /* sem resposta: o banco confere no envio */ }
+      var avisoArea = document.getElementById('aviso-area'), txtArea = document.getElementById('aviso-area-txt'), diaVisto = '', trocou = '';
+      async function verAreas() {
+        var dia = inData.value; if (dia === diaVisto || typeof window.areasLivres !== 'function') return;
+        diaVisto = dia; var a = { salao: true, deck: true };
+        try { a = await window.areasLivres(dia); } catch (x) { /* o banco confere no envio */ }
         if (dia !== inData.value) return; // a pessoa já escolheu outro dia
-        bSal.disabled = parado; bSal.style.opacity = parado ? '.45' : ''; avisoSal.hidden = !parado;
-        if (parado && f.querySelector('[name=local]').value === 'salao') { trocou = true; bDeck.click(); }
-        else if (!parado && trocou) { trocou = false; bSal.click(); }
+        [[bSal, a.salao], [bDeck, a.deck]].forEach(function (p) { p[0].disabled = !p[1]; p[0].style.opacity = p[1] ? '' : '.45'; });
+        avisoArea.hidden = a.salao && a.deck;
+        txtArea.textContent = !a.salao && !a.deck ? 'As reservas online para essa noite estão encerradas. Você pode escolher outro dia ou'
+          : !a.salao ? 'As reservas online do salão interno estão encerradas para essa noite. Você pode reservar no deck ou'
+          : 'As reservas online do deck estão encerradas para essa noite. Você pode reservar no salão interno ou';
+        var local = f.querySelector('[name=local]').value;
+        if (trocou && a[trocou]) { var b = trocou === 'salao' ? bSal : bDeck; trocou = ''; b.click(); }
+        else if (!a[local] && a[local === 'salao' ? 'deck' : 'salao']) { trocou = local; (local === 'salao' ? bDeck : bSal).click(); }
       }
-      f.addEventListener('change', verSalao); verSalao();
+      f.addEventListener('change', verAreas); verAreas();
       var er = document.getElementById('erro-r');
       f.addEventListener('submit', async function (e) {
         e.preventDefault(); var o = dados(f);

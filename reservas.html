@@ -66,7 +66,7 @@
 <button type="button" class="chip" data-v="deck" aria-pressed="false" style="min-height:64px;text-align:left;padding:0 14px"><span class="serif" style="font-size:22px">Deck</span></button>
 </div>
 <input type="hidden" name="local" value="salao">
-<p id="salao-parado" class="small" role="status" style="margin:0" hidden>As reservas online do salão interno estão encerradas para essa noite. Você pode reservar no deck ou <a href="https://wa.me/5517997326503" target="_blank" rel="noopener">falar com a gente no WhatsApp</a>.</p>
+<p id="aviso-area" class="small" role="status" style="margin:0" hidden><span id="aviso-area-txt"></span> <a href="https://wa.me/5517997326503" target="_blank" rel="noopener">falar com a gente no WhatsApp</a>.</p>
 </fieldset>
 
 <fieldset style="margin:0;padding:24px 0 0;border:0;border-top:1px solid rgba(61,86,46,.3);display:flex;flex-direction:column;gap:14px">
@@ -104,8 +104,8 @@
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/config.js"></script>
-<script src="/assets/envios.js"></script>
-<script src="/assets/forms.js"></script>
+<script src="/assets/envios.js?v=2"></script>
+<script src="/assets/forms.js?v=2"></script>
 <script>CedroForms.reserva();</script>
 </div>
 </body>
