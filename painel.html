@@ -85,7 +85,7 @@
           <div class="legend"><span><i class="sw" style="background:var(--free)"></i>Livre</span><span><i class="sw" style="background:var(--warn)"></i>Reservada</span><span><i class="sw" style="background:var(--ok)"></i>Ocupada</span><span><i class="sw" style="background:var(--balcao);border-radius:50%"></i>Balcão ocupado</span></div>
           <p class="hint" id="mapHint"></p>
           <div id="comboBox" style="margin-bottom:10px" hidden></div>
-          <div class="mapbox" id="mapBox"><svg id="map" viewBox="0 0 979 1002" xmlns="http://www.w3.org/2000/svg"><image class="plan" href="/planta.jpeg" width="979" height="1002"/><g id="layer"></g></svg></div>
+          <div class="mapbox" id="mapBox"><svg id="map" viewBox="115 95 860 907" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="areaCli"><path d="M345 105 L409 173 L504 264 L589 356 L618 337 L647 319 L715 374 L794 432 L886 548 L965 557 L965 1003 L690 1003 L250 716 L177 634 L144 542 L128 447 L133 356 L162 264 L214 185 L275 133Z"/></clipPath></defs><image class="plan" href="/planta.jpeg" width="979" height="1002" clip-path="url(#areaCli)"/><g id="layer"></g></svg></div>
         </div>
       </div>
       <div style="display:grid;gap:16px;align-content:start;min-width:0">
@@ -192,7 +192,13 @@ const TABLES=[
  {id:"12",area:"salao",seats:8,x:664,y:807,rot:47,shape:"l"},{id:"11",area:"salao",seats:4,x:614,y:753,rot:47,shape:"r"},
  {id:"10",area:"salao",seats:6,x:561,y:697,rot:47,shape:"l"},{id:"09",area:"salao",seats:4,x:510,y:643,rot:47,shape:"r"},
  {id:"08",area:"salao",seats:4,x:481,y:611,rot:47,shape:"r"},{id:"07",area:"salao",seats:6,x:441,y:550,rot:47,shape:"l"},
- {id:"02",area:"salao",seats:6,x:447,y:378,rot:47,shape:"l"}];
+ {id:"02",area:"salao",seats:6,x:447,y:378,rot:47,shape:"l"},
+ {id:"35",area:"deck",seats:4,x:409,y:305,rot:54,shape:"r"},{id:"34",area:"deck",seats:6,x:351,y:224,rot:54,shape:"l"},
+ {id:"28",area:"deck",seats:2,x:363,y:338,rot:54,shape:"s"},{id:"33",area:"deck",seats:2,x:305,y:257,rot:54,shape:"s"},
+ {id:"29",area:"deck",seats:2,x:320,y:368,rot:54,shape:"s"},{id:"32",area:"deck",seats:2,x:262,y:287,rot:54,shape:"s"},
+ {id:"30",area:"deck",seats:4,x:277,y:399,rot:54,shape:"r"},{id:"31",area:"deck",seats:4,x:219,y:318,rot:54,shape:"r"},
+ {id:"27",area:"deck",seats:4,x:411,y:695,rot:48,shape:"r"},{id:"26",area:"deck",seats:4,x:465,y:754,rot:48,shape:"r"},
+ {id:"25",area:"deck",seats:2,x:519,y:813,rot:48,shape:"s"},{id:"24",area:"deck",seats:2,x:566,y:865,rot:48,shape:"s"}];
 // Mapa "Deck": deck montado (38 lugares, posições usadas em 19/12/2026) e salão interno vazio para montar na hora.
 const DECK=[["35",4,400,277,45],["34",4,321,215,45],["33",2,270,250,45],["32",2,243,313,45],["31",4,205,371,135],["36",2,338,331,45],["28",2,357,402,45],["29",2,300,458,45],["30",4,229,514,45],["27",4,370,659,45],["26",4,435,722,45],["25",2,509,786,45],["24",2,566,844,45]].map(([id,seats,x,y,rot])=>({id,seats,x,y,rot}));
 const BALCAO=[[713,541],[728,557],[743,573],[758,589],[773,605]];
@@ -454,8 +460,7 @@ function drawMap(){
   const balUsed=W.filter(w=>w.onde==="balcao"&&!w.mesa).reduce((a,w)=>a+w.pessoas,0);
   BALCAO.forEach(([x,y],i)=>L.appendChild(el("circle",{cx:x,cy:y,r:7,fill:i<balUsed?"var(--balcao)":"var(--paper)",stroke:"var(--balcao)","stroke-width":2})));
   const need=picked?(picked.kind==="r"?R.find(r=>r.id===picked.id):W.find(w=>w.id===picked.id)):null;
-  const free=isFreeMap(), noDeck=need&&picked.kind==="r"&&need.area==="deck"&&isStdMap();
-  svgEl.setAttribute("viewBox",isStdMap()?"370 320 540 620":"0 0 979 1002"); // no Salão, a planta aproxima só a parte interna
+  const free=isFreeMap();
   $("mapBox").classList.toggle("free-map",free&&!picked);$("mapBox").classList.toggle("picking",!!picked);
   curTables().forEach(t=>{const [w,h]=t.shape?SIZE[t.shape]:freeDims(t.seats);const st=tableState(t.id);
     const fill=st==="livre"?"var(--free)":st==="reservada"?"var(--warn)":"var(--ok)";
@@ -468,7 +473,7 @@ function drawMap(){
     const tx=el("text",{class:"t-num",transform:`rotate(${-(t.rot||0)})`});tx.textContent=t.id;g.appendChild(tx);
     if(!t.shape){const o=whoAt(t.id),s=el("text",{class:"t-name",y:h/2+22,transform:`rotate(${-(t.rot||0)})`});s.textContent=o?o.nome:t.seats+" lug.";g.appendChild(s);}
     L.appendChild(g);});
-  $("mapHint").textContent=need?`Encaixando ${need.nome} (${need.pessoas}). Toque numa mesa com borda amarela${need.pessoas>4&&!free?" ou escolha uma montagem abaixo":""}.${noDeck?" As mesas do deck ficam no mapa “Deck”.":""}`
+  $("mapHint").textContent=need?`Encaixando ${need.nome} (${need.pessoas}). Toque numa mesa com borda amarela${need.pessoas>4&&!free?" ou escolha uma montagem abaixo":""}.`
     :free?"Toque numa mesa para mudar número ou lugares. Arraste para mudar de lugar. Para encaixar, use “Escolher mesa” na reserva."
     :"Toque em “Escolher mesa” numa reserva ou grupo e depois numa mesa do mapa. No computador, dá para arrastar as mesas com o mouse.";
   const co=need&&need.pessoas>4?comboOptions(need.pessoas):[];
@@ -485,13 +490,13 @@ function drawMap(){
 }
 
 // ---------- salões: padrão, vazio e guardados ----------
-// "padrao" = planta fixa do salão; "ajustado" = a mesma planta depois de arrastar alguma mesa nesta noite; os outros são salões livres.
+// "padrao" = planta fixa do salão com o deck; "ajustado" = a mesma planta depois de arrastar alguma mesa nesta noite; os outros são salões livres.
 const isFreeMap=()=>MAPN.salao!=="padrao";
 const isStdMap=()=>MAPN.salao==="padrao"||MAPN.salao==="ajustado";
-function curTables(){return isFreeMap()?MAPN.mesas.map(m=>({...m,area:"salao"})):TABLES;}
+function curTables(){return isFreeMap()?MAPN.mesas.map(m=>({...m,area:m.area||"salao"})):TABLES;}
 function freeDims(n){return n<=2?[34,34]:[38,Math.max(44,Math.ceil(n/2)*24+10)];}
 function whoAt(id){return R.find(r=>has(r.mesa,id)&&(r.status==="aguardando"||r.status==="chegou"))||W.find(w=>has(w.mesa,id)&&w.modo!=="saiu");}
-const salNome=n=>n==="padrao"?"Salão":n==="ajustado"?"Salão ajustado":n==="deck"?"Deck":n==="vazio"?"Salão vazio":n;
+const salNome=n=>n==="padrao"?"Salão + deck":n==="ajustado"?"Salão + deck ajustado":n==="deck"?"Deck":n==="vazio"?"Salão vazio":n;
 async function saveMapNow(){lastSave=Date.now();clearTimeout(saveMapNow.h);
   const {error}=await sb.from("mapa_noite").upsert({dia:gDay,salao:MAPN.salao,mesas:MAPN.mesas,atualizado_em:new Date().toISOString()});
   lastSave=Date.now();if(error)toast("Não salvou o salão: "+error.message);}
@@ -500,10 +505,10 @@ async function loadSaloes(){const {data}=await sb.from("saloes").select("nome,me
 function newTable(seats){const used=new Set(MAPN.mesas.map(m=>m.id));let i=1;while(used.has("M"+i))i++;
   const k=MAPN.mesas.length%6,t={id:"M"+i,seats,x:560+k*16,y:620+k*16,rot:0};MAPN.mesas.push(t);selT=t.id;saveMapNow();return t;}
 function drawSalao(){
+  if(drag)return; // não muda a altura da tela com a mesa na mão
   const names=["padrao","deck","vazio",...SALOES.map(s=>s.nome)];if(!names.includes(MAPN.salao))names.push(MAPN.salao);
   $("salSeg").innerHTML=names.map(n=>`<button data-sal="${esc(n)}" class="${n===MAPN.salao?"on":""}">${esc(salNome(n))}</button>`).join("");
-  const free=isFreeMap();if(drag)return; // não muda a altura da tela com a mesa na mão
-  $("salTools").hidden=!free;if(!free)return;
+  const free=isFreeMap();$("salTools").hidden=!free;if(!free)return;
   $("addN").textContent=addN;
   const t=selT&&!picked?MAPN.mesas.find(m=>m.id===selT):null;$("tblEdit").hidden=!t;
   if(t){if(document.activeElement!==$("edNum"))$("edNum").value=t.id;$("edN").textContent=t.seats;}
@@ -513,7 +518,7 @@ function drawSalao(){
     +SALOES.map(s=>`<button class="del" data-delsal="${esc(s.nome)}">Apagar “${esc(s.nome)}”</button>`).join("");
 }
 $("salSeg").addEventListener("click",async e=>{const b=e.target.closest("button[data-sal]");if(!b)return;const nome=b.dataset.sal;if(nome===MAPN.salao)return;
-  // Do ajustado para o Salão as mesas são as mesmas: quem está em mesa que existe na planta continua nela.
+  // Do ajustado para a planta fixa as mesas são as mesmas: quem está em mesa que existe na planta continua nela.
   const mantem=nome==="padrao"&&MAPN.salao==="ajustado"&&[...R,...W].every(x=>!x.mesa||x.mesa.split("+").every(m=>m==="extra"||TABLES.some(t=>t.id===m)));
   const busy=mantem?0:R.filter(r=>r.mesa&&(r.status==="aguardando"||r.status==="chegou")).length+W.filter(w=>w.mesa&&w.modo!=="saiu").length;
   if(busy&&!confirm(`Trocar para "${salNome(nome)}" nesta noite?\n\n${busy} reserva(s) ou grupo(s) já têm mesa. Eles ficam sem mesa e você escolhe de novo no novo salão.`))return;
@@ -543,7 +548,7 @@ $("edNum").addEventListener("change",async()=>{const t=selTable();if(!t)return;c
   toast(`Mesa ${old} agora é ${v}.`);load();});
 $("svBtn").onclick=async()=>{const nome=$("svName").value.trim();
   if(!nome){toast("Dê um nome para o salão.");$("svName").focus();return;}
-  if(["padrao","padrão","vazio","salão padrão","salão vazio","salão","deck","ajustado","salão ajustado"].includes(nome.toLowerCase())){toast("Esse nome já é usado. Escolha outro.");return;}
+  if(["padrao","padrão","vazio","salão padrão","salão vazio","salão","deck","ajustado","salão ajustado","salão + deck","salão + deck ajustado"].includes(nome.toLowerCase())){toast("Esse nome já é usado. Escolha outro.");return;}
   if(!MAPN.mesas.length){toast("Coloque pelo menos uma mesa antes de guardar.");return;}
   if(nome!==MAPN.salao&&SALOES.some(s=>s.nome===nome)&&!confirm(`Já existe um salão "${nome}". Trocar pelo desenho de agora?`))return;
   const {error}=await sb.from("saloes").upsert({nome,mesas:MAPN.mesas,atualizado_em:new Date().toISOString()});
@@ -568,8 +573,8 @@ svgEl.addEventListener("pointermove",e=>{if(!drag)return;
   if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6)return;
   if(!isFreeMap()){MAPN={salao:"ajustado",mesas:TABLES.map(t=>({...t}))};render();}
   const t=MAPN.mesas.find(m=>m.id===drag.id);if(!t){drag=null;return;}
-  drag.moved=true;const p=svgPt(e),std=isStdMap();
-  t.x=Math.round(Math.min(std?885:950,Math.max(std?395:30,p.x-drag.dx)));t.y=Math.round(Math.min(std?915:975,Math.max(std?345:30,p.y-drag.dy)));
+  drag.moved=true;const p=svgPt(e);
+  t.x=Math.round(Math.min(940,Math.max(150,p.x-drag.dx)));t.y=Math.round(Math.min(970,Math.max(130,p.y-drag.dy)));
   const g=[...svgEl.querySelectorAll(".tbl")].find(x=>x.dataset.id===drag.id); // a tela pode ter sido redesenhada no meio do arrasto
   if(g)g.setAttribute("transform",`translate(${t.x} ${t.y}) rotate(${t.rot||0})`);});
 svgEl.addEventListener("pointerup",()=>{if(!drag)return;const {id,moved}=drag;drag=null;
