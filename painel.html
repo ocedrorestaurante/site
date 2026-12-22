@@ -20,7 +20,7 @@
 .wx-h .ic{font-size:22px;line-height:1.1}.wx-h strong{font-family:var(--mono);font-size:17px;color:var(--fg)}
 .wx-h .rain{font-family:var(--mono);color:var(--salao)}.wx-h.wet{border-color:var(--warn);background:#fdf6e9}
 .wx>.hint{grid-column:1/-1}
-.item.canc{opacity:.8}.item.canc .who{text-decoration:line-through;font-weight:500}
+.canc-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}.item.canc{opacity:.8}.item.canc .who{text-decoration:line-through;font-weight:500}
 .toast button{margin-left:12px;min-height:40px;padding:6px 14px;font-weight:700}</style>
 </head>
 <body>
@@ -36,7 +36,7 @@
   <section id="app" hidden>
     <div class="topbar" style="margin-bottom:12px"><h1>Painel O Cedro</h1><span class="sp"></span><button id="logout">Sair</button></div>
     <nav class="tabs" role="tablist" style="margin-bottom:16px">
-      <button class="on" data-tab="noite">Noite</button><button data-tab="agenda">Agenda</button><button data-tab="relatorio">Relatório</button><button data-tab="ajustes">Ajustes</button>
+      <button class="on" data-tab="noite">Noite</button><button data-tab="agenda">Agenda</button><button data-tab="canceladas">Canceladas</button><button data-tab="relatorio">Relatório</button><button data-tab="ajustes">Ajustes</button>
     </nav>
 
     <div data-pane="noite" class="grid2">
@@ -97,7 +97,7 @@
           <h2 id="nfTitle">Nova reserva</h2>
           <div class="row" id="nfDateRow"><label for="nfDate">Data<input id="nfDate" type="date"></label></div>
           <div class="row"><label for="nfName">Nome<input id="nfName"></label><label for="nfPeople">Pessoas<input id="nfPeople" type="number" min="1" value="2"></label></div>
-          <div class="row" id="nfResRow"><label for="nfTime">Chegada<select id="nfTime"></select></label><label for="nfPhone">WhatsApp<input id="nfPhone" inputmode="tel"></label></div>
+          <div class="row" id="nfResRow"><label for="nfTime">Chegada<select id="nfTime"></select></label><label for="nfPhone">WhatsApp (obrigatório)<input id="nfPhone" type="tel" inputmode="tel" placeholder="(17) 9 0000-0000"></label></div>
           <label for="nfArea">Área<select id="nfArea"></select></label>
           <div id="nfObsRow"><label for="nfObs">Observação<input id="nfObs" placeholder="Aniversário, juntar mesas 19+20..."></label></div>
           <label id="nfForceRow" style="display:flex;gap:8px;align-items:center;font-weight:400" hidden><input type="checkbox" id="nfForce" style="width:auto"> <span id="nfForceTxt">Salvar mesmo assim</span></label>
@@ -122,17 +122,20 @@
           <h2>Próximas noites</h2>
           <div class="list" id="upList"></div>
         </div>
-        <div class="card">
-          <h2>Reservas canceladas</h2>
-          <p class="hint" style="margin:0 0 8px">Últimos 60 dias e próximas noites. Para voltar uma reserva, toque em “Restaurar reserva”.</p>
-          <div class="list" id="cancList"></div>
-        </div>
       </div>
       <div style="display:grid;gap:16px;align-content:start;min-width:0">
         <div class="card">
           <h2>Pedidos de evento</h2>
           <div class="list" id="evList"></div>
         </div>
+      </div>
+    </div>
+
+    <div data-pane="canceladas" hidden>
+      <div class="card">
+        <h2>Reservas canceladas</h2>
+        <p class="hint" style="margin:0 0 8px">Últimos 60 dias e próximas noites. Para voltar uma reserva, toque em “Restaurar reserva”.</p>
+        <div class="list canc-grid" id="cancList"></div>
       </div>
     </div>
 
@@ -206,7 +209,7 @@ function spNow(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{tim
 function spDate(off){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo"}).format(new Date(Date.now()+off*864e5));}
 function label(iso,i){const [y,m,d]=iso.split("-").map(Number);const s=new Date(Date.UTC(y,m-1,d,12)).toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"2-digit",timeZone:"UTC"});return i===0?"Hoje, "+s:i===1?"Amanhã, "+s:i===-1?"Ontem, "+s:s;}
 
-let gDay=spDate(0), R=[], CANC=[], W=[], E=[], NS_COUNT={}, picked=null, chan=null;
+let gDay=spDate(0), R=[], W=[], E=[], NS_COUNT={}, picked=null, chan=null;
 let MAPN={salao:"padrao",mesas:[]}, SALOES=[], selT=null, addN=4, lastSave=0; // salão da noite (padrão, vazio ou guardado)
 
 // ---------- login ----------
@@ -228,12 +231,12 @@ $("logout").onclick=async()=>{await sb.auth.signOut();if(chan)sb.removeChannel(c
 // ---------- dados ----------
 async function load(){
   const [r,w,e,mp]=await Promise.all([
-    sb.from("reservas").select("*").eq("dia",gDay).order("horario"),
+    sb.from("reservas").select("*").eq("dia",gDay).neq("status","cancelada").order("horario"),
     sb.from("fila").select("*").eq("dia",gDay).neq("modo","saiu").order("chegada"),
     sb.from("eventos").select("*").order("contatado").order("criado_em",{ascending:false}).limit(30),
     sb.from("mapa_noite").select("salao,mesas").eq("dia",gDay).maybeSingle()]);
   if(r.error){toast("Erro ao carregar reservas. Confira a internet.");return;}
-  R=r.data.filter(x=>x.status!=="cancelada");CANC=r.data.filter(x=>x.status==="cancelada");W=w.data||[];E=e.data||[];if(tab==="agenda")loadUp();
+  R=r.data;W=w.data||[];E=e.data||[];if(tab==="agenda")loadUp();if(tab==="canceladas")loadCanc();
   if(!drag&&Date.now()-lastSave>1500){MAPN=mp&&mp.data?{salao:mp.data.salao,mesas:mp.data.mesas||[]}:{salao:"padrao",mesas:[]};if(selT&&!MAPN.mesas.some(m=>m.id===selT))selT=null;}
   const phones=[...new Set(R.map(x=>x.telefone).filter(t=>String(t||"").replace(/\D/g,"").length>=10))];
   NS_COUNT={};
@@ -372,9 +375,9 @@ function remLink(r){
 }
 
 // ---------- canceladas: histórico e desfazer ----------
-function cancCard(r,comDia){
+function cancCard(r){
   return `<div class="item canc" data-c="${r.id}"><span class="who">${esc(r.nome)}</span><span class="status s-closed">Cancelada</span>
-    <span class="meta">${comDia===true?fmtDia(r.dia)+" · ":""}${r.pessoas} pessoa(s) · ${r.horario} · ${r.area==="deck"?"Deck":"Salão"}${r.mesa?` · estava na mesa ${r.mesa.replace("+extra"," + extra")}`:""} · ${esc(r.telefone)}${r.obs?`<br>${esc(r.obs)}`:""}</span>
+    <span class="meta">${fmtDia(r.dia)} · ${r.pessoas} pessoa(s) · ${r.horario} · ${r.area==="deck"?"Deck":"Salão"}${r.mesa?` · estava na mesa ${r.mesa.replace("+extra"," + extra")}`:""} · ${esc(r.telefone)}${r.obs?`<br>${esc(r.obs)}`:""}</span>
     <span class="acts"><button data-act="restore">Restaurar reserva</button></span></div>`;
 }
 // Volta a reserva para "Aguardando". Só devolve a mesa se ela ainda existir no salão da noite e estiver livre.
@@ -423,14 +426,13 @@ function render(){
       <span class="meta">${r.pessoas} pessoa(s) · ${r.horario} · ${r.area==="deck"?"Deck":"Salão"} · ${r.mesa?`<span class="tag">Mesa ${r.mesa.replace("+extra"," + extra")}</span>`:"sem mesa"} · ${r.origem==="link"?"pelo link":"WhatsApp"} · ${esc(r.telefone)} ${nf?`<span class="flag">${nf} falta(s) antes</span>`:""}${r.obs?`<br>${esc(r.obs)}`:""}</span>
       ${r.status==="nao_veio"||r.status==="saiu"?"":`<span class="acts">${isLate(r)?`<button class="primary" data-act="noshow">Confirmar que não vem</button>`:""}<button data-act="pick">${r.mesa?"Trocar mesa":"Escolher mesa"}</button>${r.status==="aguardando"?`<button data-act="arrive">Chegou</button>`:""}<button data-act="edit">Editar</button>${r.status==="aguardando"?`<button data-act="cancel">Cancelar</button>`:""}${r.status==="chegou"?`<button data-act="leave">Liberar mesa</button>`:""}${r.mesa&&r.status==="aguardando"&&!isLate(r)?confLink(r):""}${r.status==="aguardando"&&r.dia===spNow().day&&!isLate(r)?remLink(r):""}</span>`}
     </div>`;};
-  const sec=(t,cls,arr,extra,fn=card)=>`<div class="sec"><div class="sec-h ${cls}">${t} <span class="tag">${arr.length}</span></div>${extra||""}${arr.length?arr.map(fn).join(""):`<p class="hint" style="margin:0">Nenhuma.</p>`}</div>`;
-  const canc=CANC.length?sec("Canceladas","",CANC,"",cancCard):"";
-  $("resList").innerHTML=(R.length?(
+  const sec=(t,cls,arr,extra)=>`<div class="sec"><div class="sec-h ${cls}">${t} <span class="tag">${arr.length}</span></div>${extra||""}${arr.length?arr.map(card).join(""):`<p class="hint" style="margin:0">Nenhuma.</p>`}</div>`;
+  $("resList").innerHTML=R.length?(
     (grpLate.length?sec("Não chegaram · confirmar","s-closed",grpLate,`<p class="hint" style="margin:0 0 6px">Passou das 20h30. Toque em “Confirmar que não vem” para liberar a mesa, ou em “Chegou”.</p>`):"")
     +sec("Aguardando","s-warn",grpWait)
     +sec("Chegaram","s-open",grpIn)
     +(grpNo.length?sec("Não vieram","",grpNo):"")
-  ):`<p class="hint">Nenhuma reserva nessa noite.</p>`)+canc;
+  ):`<p class="hint">Nenhuma reserva nessa noite.</p>`;
   const Ws=W.slice().sort((a,b)=>((a.modo==="esperando"&&!a.mesa)?0:1)-((b.modo==="esperando"&&!b.mesa)?0:1)||a.chegada.localeCompare(b.chegada));
   $("walkList").innerHTML=W.length?Ws.map(w=>`<div class="item ${picked?.kind==="w"&&picked.id===w.id?"sel":""}" data-w="${w.id}">
       <span class="who">${esc(w.nome)}</span><span class="status ${w.modo==="esperando"?"s-warn":"s-open"}">${w.mesa?"Mesa "+w.mesa.replace("+extra"," + extra"):w.modo==="esperando"?"Esperando":"Jantando"}</span>
@@ -582,8 +584,6 @@ $("map").addEventListener("click",async e=>{
   assign(id);
 });
 $("resList").addEventListener("click",async e=>{
-  const cb=e.target.closest("[data-c] button[data-act=restore]");
-  if(cb){cb.disabled=true;await restore(cb.closest("[data-c]").dataset.c);cb.disabled=false;return;}
   const it=e.target.closest("[data-r]");if(!it)return;const r=R.find(x=>x.id===it.dataset.r);
   if(e.target.closest("a.wconf")){upd("reservas",r.id,{confirmada:true,vista:true}).then(()=>setTimeout(load,500));return;}
   if(e.target.closest("a.wrem")){upd("reservas",r.id,{lembrada:true}).then(()=>setTimeout(load,500));return;}
@@ -628,6 +628,9 @@ $("nfSave").onclick=async()=>{
   if(nfKind==="r"){
     const dia=$("nfDate").value;
     if(!dia)return bad("Escolha a data.");
+    // Reserva antiga que já estava sem número ainda pode ser editada; nova, não.
+    const tel=$("nfPhone").value.trim(), semNum=!waNum(tel);
+    if(semNum&&!(editing&&!tel&&!waNum(editing.telefone))){$("nfPhone").focus();return bad("Coloque o WhatsApp do cliente com DDD, para a gente confirmar a reserva.");}
     if(dia<spDate(0)&&!(editing&&dia===editing.dia))return bad("Essa data já passou.");
     const {data:ab}=await sb.rpc("dias_abertos",{p_de:dia,p_ate:dia});
     const warns=[];
@@ -640,7 +643,7 @@ $("nfSave").onclick=async()=>{
     if(area==="deck"&&sal>=CAP.salao)warns.push("O salão está lotado nesse dia, e o deck costuma ficar para quem chega sem reserva.");
     if(area==="deck"&&dk+pessoas>CAP.deck)warns.push(`Passa da capacidade do deck (já tem ${dk} de ${CAP.deck} lugares reservados nesse dia).`);
     if(warns.length&&!$("nfForce").checked){$("nfForceRow").hidden=false;return bad(warns.join("<br>")+"<br>Se estiver tudo certo, marque “Salvar mesmo assim” e salve de novo.");}
-    const rec={dia,nome,pessoas,horario:$("nfTime").value,area,telefone:$("nfPhone").value.trim()||"—",obs:$("nfObs").value.trim()||null};
+    const rec={dia,nome,pessoas,horario:$("nfTime").value,area,telefone:tel||"—",obs:$("nfObs").value.trim()||null};
     if(editing){
       if(editing.mesa&&(dia!==editing.dia||area!==editing.area||pessoas>mesaCap(editing.mesa))){rec.mesa=null;rec.confirmada=false;}
       else if(dia!==editing.dia||rec.horario!==editing.horario||pessoas!==editing.pessoas)rec.confirmada=false;
@@ -662,18 +665,17 @@ let tab="noite";
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(!b)return;showTab(b.dataset.tab);});
 function showTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
   document.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==t);
-  if(t==="agenda")loadUp();if(t==="relatorio")loadReport();if(t==="ajustes"){loadExc();loadNtfy();}}
+  if(t==="agenda")loadUp();if(t==="canceladas")loadCanc();if(t==="relatorio")loadReport();if(t==="ajustes"){loadExc();loadNtfy();}}
 function goNight(d){gDay=d;picked=null;buildNights().then(()=>{if(![...$("gDate").options].some(o=>o.value===d))$("gDate").insertAdjacentHTML("beforeend",`<option value="${d}">${fmtDia(d)}</option>`);$("gDate").value=d;});showTab("noite");load();}
 
 // ---------- agenda: próximas noites ----------
 async function loadCanc(){
   const {data,error}=await sb.from("reservas").select("*").eq("status","cancelada").gte("dia",spDate(-60)).order("dia",{ascending:false}).order("horario").limit(100);
-  $("cancList").innerHTML=error?`<p class="hint">Erro ao carregar as canceladas.</p>`:data.length?data.map(r=>cancCard(r,true)).join(""):`<p class="hint">Nenhuma reserva cancelada.</p>`;
+  $("cancList").innerHTML=error?`<p class="hint">Erro ao carregar as canceladas.</p>`:data.length?data.map(r=>cancCard(r)).join(""):`<p class="hint">Nenhuma reserva cancelada.</p>`;
 }
 $("cancList").addEventListener("click",async e=>{const b=e.target.closest("button[data-act=restore]");if(!b)return;
   b.disabled=true;await restore(b.closest("[data-c]").dataset.c);b.disabled=false;});
 async function loadUp(){
-  loadCanc();
   const de=spDate(0),ate=spDate(20);
   const [{data:rows},{data:open}]=await Promise.all([
     sb.from("reservas").select("dia,pessoas,area,status,origem").gte("dia",de).lte("dia",ate).in("status",["aguardando","chegou","saiu"]),
