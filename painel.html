@@ -375,7 +375,7 @@ function waModo(){try{return localStorage.getItem("cedro-wa")==="app"?"app":"web
 function waHref(num,txt){
   const q=encodeURIComponent(txt).replace(/'/g,"%27"),web=`https://wa.me/${num}?text=${q}`;
   if(!isAndroid)return waModo()==="app"?`href="whatsapp://send?phone=${num}&amp;text=${q}"`
-    :`href="https://web.whatsapp.com/send?phone=${num}&amp;text=${q}" target="cedro-whatsapp"`; // nome fixo: tenta reaproveitar a aba que o painel já abriu
+    :`href="https://web.whatsapp.com/send?phone=${num}&amp;text=${q}" target="_blank" rel="noopener"`; // o WhatsApp Web não deixa reaproveitar aba (COOP); só o aplicativo evita abrir outra
   return `href="intent://send?phone=${num}&amp;text=${q}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=${encodeURIComponent(web)};end"`;
 }
 function drawWa(){$("waCard").hidden=isAndroid;for(const [id,m] of [["waApp","app"],["waWeb","web"]]){const on=waModo()===m;$(id).classList.toggle("primary",on);$(id).setAttribute("aria-pressed",on);}}
