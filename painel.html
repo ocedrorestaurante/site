@@ -150,6 +150,11 @@
     </div>
 
     <div data-pane="ajustes" class="grid2" hidden>
+      <div class="card form" id="waCard" hidden>
+        <h2 style="margin:0">WhatsApp neste computador</h2>
+        <p class="hint" style="margin:0">Escolha onde os botões de confirmar e lembrar abrem a conversa. Para usar o aplicativo, entre nele antes com o WhatsApp do restaurante.</p>
+        <div class="row"><button id="waApp">Aplicativo do WhatsApp</button><button id="waWeb">WhatsApp Web</button></div>
+      </div>
       <div class="card form">
         <h2 style="margin:0">Dias de funcionamento</h2>
         <p class="hint" style="margin:0">Normal: terça a sábado. Use para feriados: fechar um dia que abriria, ou abrir uma segunda ou domingo.</p>
@@ -365,11 +370,19 @@ function suggestions(){
 // No tablet/celular Android, chama direto o app WhatsApp Business (com.whatsapp.w4b), sem passar pela página do WhatsApp Web.
 // Tablets costumam abrir sites em "modo computador" e se apresentam como Linux; por isso a checagem de tela de toque.
 const isAndroid=/Android/i.test(navigator.userAgent)||(/Linux/i.test(navigator.userAgent)&&navigator.maxTouchPoints>0);
+// No computador, cada aparelho escolhe em Ajustes: aplicativo instalado ou WhatsApp Web.
+function waModo(){try{return localStorage.getItem("cedro-wa")==="app"?"app":"web";}catch{return "web";}}
 function waHref(num,txt){
   const q=encodeURIComponent(txt).replace(/'/g,"%27"),web=`https://wa.me/${num}?text=${q}`;
-  if(!isAndroid)return `href="${web}" target="_blank" rel="noopener"`;
+  if(!isAndroid)return waModo()==="app"?`href="whatsapp://send?phone=${num}&amp;text=${q}"`
+    :`href="https://web.whatsapp.com/send?phone=${num}&amp;text=${q}" target="cedro-whatsapp"`; // nome fixo: tenta reaproveitar a aba que o painel já abriu
   return `href="intent://send?phone=${num}&amp;text=${q}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=${encodeURIComponent(web)};end"`;
 }
+function drawWa(){$("waCard").hidden=isAndroid;for(const [id,m] of [["waApp","app"],["waWeb","web"]]){const on=waModo()===m;$(id).classList.toggle("primary",on);$(id).setAttribute("aria-pressed",on);}}
+for(const [id,m] of [["waApp","app"],["waWeb","web"]])$(id).onclick=()=>{
+  try{localStorage.setItem("cedro-wa",m);}catch{toast("Este navegador não deixou guardar a escolha.");return;}
+  drawWa();render();toast(m==="app"?"Os botões agora abrem o aplicativo do WhatsApp.":"Os botões agora abrem o WhatsApp Web.");};
+drawWa();
 function confLink(r){
   const digits=String(r.telefone||"").replace(/\D/g,"");if(digits.length<10)return `<span class="hint">Sem WhatsApp para confirmar</span>`;
   const num=digits.length<=11?"55"+digits:digits;
