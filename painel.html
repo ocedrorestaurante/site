@@ -29,6 +29,7 @@
 .faixa{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 14px}
 .f-dia{flex:1 1 230px;max-width:340px}.f-dia select{font-weight:600}
 .f-num{font-size:13px;color:var(--muted);white-space:nowrap}.f-num strong{font-family:var(--mono);font-size:18px;color:var(--fg);font-variant-numeric:tabular-nums}
+.f-parar{min-height:44px;font-size:14px}.f-parar.on{border-color:var(--warn);color:var(--warn)}
 .f-num .bar{height:5px;margin-top:2px;border:0}
 .f-tempo{display:flex;align-items:center;gap:8px;min-height:44px;background:var(--bg)}
 .f-hora{margin-left:auto}.f-wx{flex:1 0 100%}
@@ -128,6 +129,7 @@
         <div class="f-num" title="A barra enche conforme o salão é reservado. O link fecha em 51 lugares.">Salão <strong id="kSal">0/68</strong><div class="bar"><i id="barFill"></i><b style="left:75%"></b></div></div>
         <div class="f-num">Deck <strong id="kDeck">0/38</strong></div>
         <div class="f-num">Link <span id="kLink">—</span></div>
+        <button id="parar" class="f-parar" aria-pressed="false">Parar reservas do salão</button>
         <button class="f-tempo" id="wxTog" aria-expanded="false" aria-controls="wxBox"><span id="wxSum">Tempo…</span><span id="wxDeck"></span></button>
         <div class="f-num f-hora"><strong id="clockTxt">--:--</strong></div>
         <div id="wxBox" class="f-wx" hidden><div id="wxBody" class="wx"></div><p class="hint" id="wxNote">Votuporanga, das 19h às 23h · fonte: Open-Meteo</p></div>
@@ -325,6 +327,7 @@ $("lPass").addEventListener("keydown",e=>{if(e.key==="Enter")$("lBtn").click();}
 $("logout").onclick=async()=>{await sb.auth.signOut();if(chan)sb.removeChannel(chan);location.reload();};
 
 // ---------- dados ----------
+let PARADO=false; // reservas do salão interno paradas no link, só na noite aberta
 async function load(){
   const [r,w,e,mp,pend]=await Promise.all([
     sb.from("reservas").select("*").eq("dia",gDay).neq("status","cancelada").order("horario"),
@@ -334,6 +337,7 @@ async function load(){
     sb.from("reservas").select("id,dia,nome,pessoas,horario,mesa,status").eq("status","aguardando").gte("dia",spDate(-7)).lte("dia",spDate(0)).order("dia",{ascending:false}).order("horario")]);
   if(pend.data){const n=spNow();P=pend.data.filter(x=>x.dia<n.day||n.min>=CLOSE);}
   if(r.error){toast("Erro ao carregar reservas. Confira a internet.");return;}
+  PARADO=!!(await sb.from("salao_parado").select("dia").eq("dia",gDay).maybeSingle()).data;
   R=r.data;W=w.data||[];E=e.data||[];if(tab==="agenda")loadUp();if(tab==="canceladas")loadCanc();
   if(!drag&&Date.now()-lastSave>1500){MAPN=mp&&mp.data?{salao:mp.data.salao,mesas:mp.data.mesas||[]}:{salao:"padrao",mesas:[]};if(selT&&!MAPN.mesas.some(m=>m.id===selT))selT=null;}
   const phones=[...new Set(R.map(x=>x.telefone).filter(t=>String(t||"").replace(/\D/g,"").length>=10))];
@@ -399,6 +403,7 @@ function start(){
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"reservas"},p=>{const o=R.find(x=>x.id===p.new.id),d=()=>p.new.dia.split("-").reverse().slice(0,2).join("/");
       if(p.new.resposta&&o&&o.resposta!==p.new.resposta)toast(p.new.resposta==="vai"?`${p.new.nome} confirmou: vem dia ${d()}.`:`${p.new.nome} avisou que não vem dia ${d()}. A reserva foi cancelada.`);load();})
     .on("postgres_changes",{event:"*",schema:"public",table:"mapa_noite"},p=>{const n=p.new||{};if(n.dia===gDay&&!drag&&Date.now()-lastSave>1500){MAPN={salao:n.salao,mesas:n.mesas||[]};if(selT&&!MAPN.mesas.some(m=>m.id===selT))selT=null;render();}})
+    .on("postgres_changes",{event:"*",schema:"public",table:"salao_parado"},()=>load())
     .on("postgres_changes",{event:"*",schema:"public",table:"saloes"},()=>loadSaloes())
     .subscribe();
 }
@@ -547,12 +552,20 @@ async function restore(id){
   load();
 }
 
+$("parar").onclick=async()=>{const dia=gDay,volta=PARADO;$("parar").disabled=true;
+  const {error}=volta?await sb.from("salao_parado").delete().eq("dia",dia):await sb.from("salao_parado").upsert({dia});
+  $("parar").disabled=false;
+  if(error){toast("Não salvou: "+error.message);return;}
+  toast(volta?`O link voltou a aceitar reservas do salão em ${fmtDia(dia)}.`:`Salão parado no link em ${fmtDia(dia)}. As reservas já feitas continuam, e o deck segue aberto.`);load();};
+
 // ---------- tela ----------
 function render(){
   const sal=seats("salao"),deck=seats("deck");
   $("kSal").textContent=`${sal}/${CAP.salao}`;$("kDeck").textContent=`${deck}/${CAP.deck}`;
   $("barFill").style.width=Math.min(100,sal/CAP.salao*100)+"%";
-  $("kLink").innerHTML=sal<LIMIT?`<span class="status s-open">Aberto</span>`:sal>=CAP.salao?`<span class="status s-closed">Fechado</span>`:`<span class="status s-warn">Só WhatsApp</span>`;
+  $("parar").textContent=PARADO?"Voltar a receber no salão":"Parar reservas do salão";$("parar").classList.toggle("on",PARADO);$("parar").setAttribute("aria-pressed",PARADO);
+  $("parar").hidden=gDay<spDate(0);
+  $("kLink").innerHTML=PARADO&&sal<LIMIT?`<span class="status s-warn">Só deck</span>`:sal<LIMIT?`<span class="status s-open">Aberto</span>`:sal>=CAP.salao?`<span class="status s-closed">Fechado</span>`:`<span class="status s-warn">Só WhatsApp</span>`;
   $("suggBox").innerHTML=suggestions().map(({w,t})=>`<div class="sugg"><p><strong>Mesa ${t.id}</strong> (${t.seats} lugares) livre → <strong>${esc(w.nome)}</strong>, ${w.pessoas} pessoa(s), no ${w.onde==="deck"?"deck":"balcão"} desde ${w.chegada}</p><button class="primary" data-w="${w.id}" data-t="${t.id}">Encaixar</button></div>`).join("");
   const byTime=(a,b)=>a.horario.localeCompare(b.horario);
   const grpWait=R.filter(r=>r.status==="aguardando"&&!isLate(r)).sort(byTime);
@@ -912,13 +925,15 @@ $("cancList").addEventListener("click",async e=>{const b=e.target.closest("butto
   b.disabled=true;await restore(b.closest("[data-c]").dataset.c);b.disabled=false;});
 async function loadUp(){
   const de=spDate(0),ate=spDate(20);
-  const [{data:rows},{data:open}]=await Promise.all([
+  const [{data:rows},{data:open},{data:par}]=await Promise.all([
     sb.from("reservas").select("dia,pessoas,area,status,origem").gte("dia",de).lte("dia",ate).in("status",["aguardando","chegou","saiu"]),
-    sb.rpc("dias_abertos",{p_de:de,p_ate:ate})]);
+    sb.rpc("dias_abertos",{p_de:de,p_ate:ate}),
+    sb.from("salao_parado").select("dia").gte("dia",de).lte("dia",ate)]);
+  const parados=new Set((par||[]).map(x=>x.dia));
   const by={};(rows||[]).forEach(r=>{const x=by[r.dia]||(by[r.dia]={n:0,sal:0,deck:0});x.n++;x[r.area==="deck"?"deck":"sal"]+=r.pessoas;});
   const days=[...new Set([...(open||[]),...Object.keys(by)])].sort();
   $("upList").innerHTML=days.length?days.map(d=>{const x=by[d]||{n:0,sal:0,deck:0};const isOpen=(open||[]).includes(d);
-    const st=!isOpen?`<span class="status s-closed">Fechado</span>`:x.sal>=CAP.salao?`<span class="status s-closed">Salão lotado</span>`:x.sal>=LIMIT?`<span class="status s-warn">Link fechado</span>`:`<span class="status s-open">Link aberto</span>`;
+    const st=!isOpen?`<span class="status s-closed">Fechado</span>`:x.sal>=CAP.salao?`<span class="status s-closed">Salão lotado</span>`:x.sal>=LIMIT?`<span class="status s-warn">Link fechado</span>`:parados.has(d)?`<span class="status s-warn">Link só deck</span>`:`<span class="status s-open">Link aberto</span>`;
     return `<div class="item" data-go="${d}" style="cursor:pointer"><span class="who">${fmtDia(d)}${d===de?" · hoje":""}</span>${st}
       <span class="meta">${x.n} reserva(s) · ${x.sal+x.deck} pessoas (salão ${x.sal}/${CAP.salao}, deck ${x.deck}/${CAP.deck})</span>
       <div style="grid-column:1/-1;display:flex;gap:2px"><div class="hbar" style="width:${Math.min(100,x.sal/CAP.salao*100)}%"></div></div></div>`;}).join(""):`<p class="hint">Nada nas próximas semanas.</p>`;

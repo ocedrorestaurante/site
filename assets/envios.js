@@ -31,6 +31,12 @@
     } catch (e) { /* navegador sem localStorage: segue só com a trava do banco */ }
   }
 
+  // Diz se a equipe parou as reservas do salão interno nesse dia (botão no painel).
+  window.salaoParado = async function (dia) {
+    var r = await sb.rpc('disponibilidade', { p_dia: dia });
+    return !!(r.data && r.data.salao_parado);
+  };
+
   // dados: {data, pessoas, horario, local, nome, whatsapp, observacao}
   window.enviarReserva = async function (dados) {
     var pessoas = parseInt(dados.pessoas, 10);

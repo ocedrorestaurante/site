@@ -52,6 +52,19 @@
       function texto() { var o = dados(f); return dataBonita(o.data) + ' · ' + o.pessoas + (o.pessoas === '1' ? ' pessoa' : ' pessoas') + ' · ' + o.horario.replace(':', 'h') + ' · ' + (o.local === 'deck' ? 'deck' : 'salão interno'); }
       function resumo() { r.textContent = texto(); }
       f.addEventListener('change', resumo); resumo();
+      // Salão parado pela equipe nesse dia: deixa só o deck disponível e explica.
+      var bSal = f.querySelector('[data-name=local] [data-v=salao]'), bDeck = f.querySelector('[data-name=local] [data-v=deck]');
+      var avisoSal = document.getElementById('salao-parado'), diaVisto = '', trocou = false;
+      async function verSalao() {
+        var dia = inData.value; if (dia === diaVisto || typeof window.salaoParado !== 'function') return;
+        diaVisto = dia; var parado = false;
+        try { parado = await window.salaoParado(dia); } catch (x) { /* sem resposta: o banco confere no envio */ }
+        if (dia !== inData.value) return; // a pessoa já escolheu outro dia
+        bSal.disabled = parado; bSal.style.opacity = parado ? '.45' : ''; avisoSal.hidden = !parado;
+        if (parado && f.querySelector('[name=local]').value === 'salao') { trocou = true; bDeck.click(); }
+        else if (!parado && trocou) { trocou = false; bSal.click(); }
+      }
+      f.addEventListener('change', verSalao); verSalao();
       var er = document.getElementById('erro-r');
       f.addEventListener('submit', async function (e) {
         e.preventDefault(); var o = dados(f);
