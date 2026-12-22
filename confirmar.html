@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Confirme sua reserva · O Cedro</title>
+<meta name="description" content="Diga se você vem. Leva um toque.">
+<meta name="theme-color" content="#d7ceaf">
+<meta property="og:title" content="Confirme sua reserva · O Cedro">
+<meta property="og:description" content="Diga se você vem. Leva um toque.">
+<meta property="og:image" content="https://restauranteocedro.com.br/assets/img/hero-logo-poster.jpg">
+<link rel="icon" href="/assets/img/cedro-arvore.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.conf{min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px);max-width:480px;margin:0 auto;padding:40px 20px;display:flex;flex-direction:column;justify-content:center;gap:24px}
+.conf h1{margin:0;font-size:44px;line-height:1;letter-spacing:-.03em}
+.conf p{margin:0}
+.dados{margin:0;border-top:1px solid var(--linha)}
+.dados div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--linha)}
+.dados dt{font-size:14px}.dados dd{margin:0;font-family:var(--serif);font-size:21px;line-height:1.2;text-align:right}
+.acoes{display:flex;flex-direction:column;gap:10px}
+.acoes .btn{width:100%;justify-content:center}
+.nao{background:transparent;color:var(--verde);border:1px solid var(--verde)}.nao:hover{color:var(--vinho)}
+.btn:disabled{opacity:.5}
+.conf .topo{height:auto;display:flex;align-items:center;gap:8px;justify-content:flex-start}
+</style>
+</head>
+<body>
+<header class="top" style="position:static;display:block;height:auto"><a class="brand" href="/" aria-label="O Cedro, início" style="height:58px"><span class="tree" aria-hidden="true"></span>O CEDRO</a></header>
+<main class="conf" id="tela" aria-live="polite"><p>Abrindo sua reserva…</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/config.js"></script>
+<script>
+(function () {
+  var sb = supabase.createClient(CFG.url, CFG.key);
+  var tela = document.getElementById('tela');
+  var id = new URLSearchParams(location.search).get('r') || '';
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function whats(txt, rotulo) { return '<a href="https://wa.me/' + CFG.wppNum + '?text=' + encodeURIComponent(txt) + '">' + rotulo + '</a>'; }
+  function dia(iso) {
+    var p = iso.split('-').map(Number);
+    var s = new Date(Date.UTC(p[0], p[1] - 1, p[2], 12)).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  function dados(r) {
+    return '<dl class="dados"><div><dt>Quando</dt><dd>' + dia(r.dia) + '</dd></div><div><dt>Chegada</dt><dd>' + esc(r.horario.replace(':', 'h')) +
+      '</dd></div><div><dt>Pessoas</dt><dd>' + r.pessoas + '</dd></div><div><dt>Onde</dt><dd>' + (r.area === 'deck' ? 'Deck' : 'Salão interno') + '</dd></div></dl>';
+  }
+  function mostrar(r, perguntando) {
+    var h;
+    if (!r || !r.ok) {
+      h = '<h1 class="serif">Não achamos <span class="it">essa reserva.</span></h1><p>Confira se o link veio inteiro ou ' + whats('Olá! Tentei abrir o link da minha reserva e não consegui.', 'fale com a gente no WhatsApp') + '.</p>';
+    } else if (r.situacao === 'cancelada') {
+      h = '<h1 class="serif">Reserva <span class="it">cancelada.</span></h1><p>Obrigado por avisar, ' + esc(r.nome) + '. Quando quiser voltar, é só <a href="/reservas">reservar de novo</a>.</p>';
+    } else if (r.situacao === 'encerrada') {
+      h = '<h1 class="serif">Essa reserva <span class="it">já encerrou.</span></h1><p>Precisa de algo? ' + whats('Olá! Quero falar sobre a minha reserva.', 'Fale com a gente no WhatsApp') + '.</p>';
+    } else if (perguntando) {
+      h = '<h1 class="serif">Cancelar <span class="it">a reserva?</span></h1>' + dados(r) +
+        '<div class="acoes"><button class="btn" data-a="nao">Sim, cancelar</button><button class="btn nao" data-a="voltar">Voltar</button></div>';
+    } else if (r.resposta === 'vai') {
+      h = '<h1 class="serif">Combinado, <span class="it">' + esc(r.nome) + '.</span></h1><p>Sua presença está confirmada. A mesa fica reservada até as 20h.</p>' + dados(r) +
+        '<div class="acoes"><button class="btn nao" data-a="perguntar">Não vou mais</button></div>';
+    } else {
+      h = '<h1 class="serif">' + esc(r.nome) + ', <span class="it">você vem?</span></h1>' + dados(r) +
+        '<div class="acoes"><button class="btn" data-a="vou">Vou</button><button class="btn nao" data-a="perguntar">Não vou</button></div>' +
+        '<p class="small">A mesa fica reservada até as 20h. Para mudar o dia, o horário ou o número de pessoas, ' + whats('Olá! Quero mudar a minha reserva.', 'fale com a gente no WhatsApp') + '.</p>';
+    }
+    tela.innerHTML = h + '<p class="msg-erro" role="alert" hidden></p>';
+  }
+  var atual = null;
+  function falhou() { var e = tela.querySelector('.msg-erro'); if (e) { e.textContent = 'Não conseguimos enviar. Confira a internet e toque de novo.'; e.hidden = false; } }
+  tela.addEventListener('click', async function (e) {
+    var b = e.target.closest('button[data-a]'); if (!b) return;
+    if (b.dataset.a === 'tentar') return abrir();
+    if (b.dataset.a === 'perguntar') return mostrar(atual, true);
+    if (b.dataset.a === 'voltar') return mostrar(atual);
+    tela.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+    var q = await sb.rpc('responder_reserva', { p_id: id, p_vai: b.dataset.a === 'vou' });
+    if (q.error) { tela.querySelectorAll('button').forEach(function (x) { x.disabled = false; }); return falhou(); }
+    atual = q.data; mostrar(atual); scrollTo(0, 0);
+  });
+  async function abrir() {
+    if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return mostrar(null);
+    var q = await sb.rpc('ver_reserva', { p_id: id });
+    if (q.error) { tela.innerHTML = '<h1 class="serif">Sem <span class="it">conexão.</span></h1><p>Não conseguimos abrir sua reserva agora.</p><div class="acoes"><button class="btn" data-a="tentar">Tentar de novo</button></div>'; return; }
+    atual = q.data; mostrar(atual);
+  }
+  abrir();
+})();
+</script>
+</body>
+</html>

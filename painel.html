@@ -20,7 +20,74 @@
 .wx-h .ic{font-size:22px;line-height:1.1}.wx-h strong{font-family:var(--mono);font-size:17px;color:var(--fg)}
 .wx-h .rain{font-family:var(--mono);color:var(--salao)}.wx-h.wet{border-color:var(--warn);background:#fdf6e9}
 .wx>.hint{grid-column:1/-1}
-.canc-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}.item.canc{opacity:.8}.item.canc .who{text-decoration:line-through;font-weight:500}
+.canc-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}.wrap{max-width:1320px}
+#login{max-width:460px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-pane=noite].noite{display:grid;gap:12px}
+[data-pane=noite].noite[hidden]{display:none}
+/* faixa do topo */
+.faixa{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 14px}
+.f-dia{flex:1 1 230px;max-width:340px}.f-dia select{font-weight:600}
+.f-num{font-size:13px;color:var(--muted);white-space:nowrap}.f-num strong{font-family:var(--mono);font-size:18px;color:var(--fg);font-variant-numeric:tabular-nums}
+.f-num .bar{height:5px;margin-top:2px;border:0}
+.f-tempo{display:flex;align-items:center;gap:8px;min-height:44px;background:var(--bg)}
+.f-hora{margin-left:auto}.f-wx{flex:1 0 100%}
+/* lista e mapa */
+.seg{display:flex;gap:4px;padding:4px;border-radius:11px;background:var(--bg);border:1px solid var(--line)}
+.seg button{flex:1;border:0;background:none;min-height:42px;font-weight:600}.seg button.on{background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.seg .n{font-family:var(--mono);font-size:13px;margin-left:4px}
+.n-grid{display:grid;gap:12px}.v-lista{display:grid;gap:12px;align-content:start;min-width:0}
+.l-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.l-top h2{margin:0}.l-top button{min-height:44px}
+#resSeg{margin-bottom:12px}
+.pickbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;padding:8px 8px 8px 14px;border:2px solid var(--sel);border-radius:11px;font-weight:600}.pickbar button{min-height:42px;flex:none}
+.mapbox{max-height:none}
+@media(min-width:860px){
+  #viewSeg{display:none}
+  .n-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+  .v-mapa{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
+  #map{max-height:calc(100vh - 170px)}
+}
+@media(max-width:859.98px){
+  .n-grid[data-view=lista] .v-mapa,.n-grid[data-view=mapa] .v-lista{display:none}
+  #viewSeg{position:sticky;top:0;z-index:5}
+}
+@media(max-width:560px){
+  .topbar h1{font-size:22px}.tabs{gap:0}.tabs button{padding:10px 5px;font-size:13.5px}
+  .f-dia{flex-basis:100%;max-width:none}.faixa{gap:8px 16px}.f-hora{display:none}.f-tempo{flex:1}
+  .card{padding:12px}
+}
+/* reserva */
+.list{container-type:inline-size}
+.res{border:1px solid var(--line);border-radius:12px;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
+.res.sel{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel)}
+.res-h{display:grid;grid-template-columns:58px 40px minmax(0,1fr);align-items:center;gap:10px;width:100%;min-height:68px;padding:8px 10px;border:0;border-radius:0;background:none;text-align:left}
+.r-mesa{display:grid;place-items:center;align-content:center;min-height:52px;padding:2px;border-radius:9px;background:var(--salao);color:#fff;font:500 25px/1 var(--mono);text-align:center}
+.r-mesa small{font:500 11px/1.2 var(--body)}.r-mesa.multi{font-size:15px;line-height:1.15}
+.r-mesa.sem{background:none;border:1.5px dashed var(--free);color:var(--muted);font:500 12px/1.2 var(--body)}
+.r-pes{text-align:center;font:500 25px/1 var(--mono)}.r-pes small{display:block;font:400 11px/1.3 var(--body);color:var(--muted)}
+.r-nome{font-weight:600;font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.r-meta{display:flex;flex-wrap:wrap;gap:0 8px;font-size:13px;color:var(--muted)}
+.r-meta .ok{color:var(--ok);font-weight:600}.r-meta .falta{color:var(--warn);font-weight:600}.r-meta .bad{color:var(--bad);font-weight:600}
+.r-obs{margin:0;padding:0 12px 8px;font-size:14px}
+.r-next{display:flex;gap:10px;padding:0 10px 10px}
+.r-next>*{white-space:nowrap}
+.r-next>*,.r-mais .acts>*{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;padding:6px 14px;font-size:15px;font-weight:600;border-radius:10px;text-align:center}
+.wrem{background:var(--deck)}
+.r-mais{border-top:1px solid var(--line);padding:10px;display:grid;gap:10px;font-size:14px}
+.r-mais p{margin:0;color:var(--muted)}
+.r-mais .acts{display:flex;flex-wrap:wrap;gap:8px}.r-mais .acts>*{flex:1 1 130px;font-weight:500}
+.r-canc{justify-self:end;margin-top:8px;min-height:44px;border-color:transparent;background:none;color:var(--bad)}
+@container (min-width:470px){.res{grid-template-columns:minmax(0,1fr) auto}.r-next{align-items:center;padding:8px 10px 8px 0}.r-obs,.r-mais{grid-column:1/-1}.r-obs{order:2}.r-mais{order:3}}
+#walkList .acts button,#walkList .acts .wbtn,.item.canc .acts button{min-height:44px;padding:6px 14px;font-size:14px}
+.v-mapa .pills button,#suggBox button,#addWalk{min-height:44px}
+.toast{width:max-content}
+@media(max-width:1000px){.f-hora{display:none}}
+/* fechamento */
+.fecha{border-color:var(--warn);padding:12px 14px}
+.fecha-h{display:flex;align-items:center;justify-content:space-between;gap:12px}.fecha-h button{min-height:44px;flex:none}
+.fecha .list{margin-top:10px}.fecha .item{align-items:center}.fecha .acts{grid-column:auto;gap:14px;flex-wrap:nowrap}.fecha .acts button{min-height:44px;padding:6px 14px;font-size:14px}
+@media(max-width:560px){.fecha .item{grid-template-columns:1fr}.fecha .acts button{flex:1}}
+.item.canc{opacity:.8}.item.canc .who{text-decoration:line-through;font-weight:500}
 .toast:not([hidden]):has(button){display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;width:max-content}#app,.tabs{min-width:0;max-width:100%}.toast button{min-height:40px;padding:6px 14px;font-weight:700}</style>
 </head>
 <body>
@@ -34,33 +101,26 @@
   </section>
 
   <section id="app" hidden>
-    <div class="topbar" style="margin-bottom:12px"><h1>Painel O Cedro</h1><span class="sp"></span><button id="logout">Sair</button></div>
+    <div class="topbar" style="margin-bottom:12px"><h1>Painel O Cedro</h1><span class="sp"></span><span class="hint" id="quemSou" style="margin:0"></span><button id="logout">Sair</button></div>
     <nav class="tabs" role="tablist" style="margin-bottom:16px">
       <button class="on" data-tab="noite">Noite</button><button data-tab="agenda">Agenda</button><button data-tab="canceladas">Canceladas</button><button data-tab="relatorio">Relatório</button><button data-tab="ajustes">Ajustes</button>
     </nav>
 
-    <div data-pane="noite" class="grid2">
-      <div style="display:grid;gap:16px;min-width:0;align-content:start">
-        <div class="card" style="display:grid;gap:12px">
-          <div class="row" style="align-items:end">
-            <label for="gDate">Noite<select id="gDate"></select></label>
-            <div class="kpi" style="flex:0 0 auto">Agora<strong id="clockTxt">--:--</strong></div>
-          </div>
-          <div class="kpis">
-            <div class="kpi">Salão reservado<strong id="kSal">0 / 68</strong></div>
-            <div class="kpi">Deck reservado<strong id="kDeck">0 / 38</strong></div>
-            <div class="kpi">Link de reserva<strong id="kLink">—</strong></div>
-          </div>
-          <div><div class="bar"><i id="barFill"></i><b style="left:75%"></b></div><p class="hint">Linha amarela = 75% do salão (51 lugares). Acima disso o link fecha.</p></div>
-        </div>
-        <div class="card" id="wxCard">
-          <div class="row" style="align-items:center;margin-bottom:8px"><h2 style="margin:0">Tempo na noite</h2><span style="flex:1"></span><span id="wxDeck"></span></div>
-          <div id="wxBody" class="wx"><p class="hint" style="margin:0">Carregando previsão…</p></div>
-          <p class="hint" id="wxNote">Votuporanga, das 19h às 23h · fonte: Open-Meteo</p>
-        </div>
-        <div id="suggBox" style="display:grid;gap:8px"></div>
-        <div class="card">
-          <h2>Mapa da noite</h2>
+    <div data-pane="noite" class="noite">
+      <div class="card faixa">
+        <label class="f-dia" for="gDate"><span class="vh">Noite</span><select id="gDate"></select></label>
+        <div class="f-num" title="A barra enche conforme o salão é reservado. O link fecha em 51 lugares.">Salão <strong id="kSal">0/68</strong><div class="bar"><i id="barFill"></i><b style="left:75%"></b></div></div>
+        <div class="f-num">Deck <strong id="kDeck">0/38</strong></div>
+        <div class="f-num">Link <span id="kLink">—</span></div>
+        <button class="f-tempo" id="wxTog" aria-expanded="false" aria-controls="wxBox"><span id="wxSum">Tempo…</span><span id="wxDeck"></span></button>
+        <div class="f-num f-hora"><strong id="clockTxt">--:--</strong></div>
+        <div id="wxBox" class="f-wx" hidden><div id="wxBody" class="wx"></div><p class="hint" id="wxNote">Votuporanga, das 19h às 23h · fonte: Open-Meteo</p></div>
+      </div>
+      <div id="closeBox" class="card fecha" hidden></div>
+      <div class="seg" id="viewSeg"><button data-view="lista" class="on">Lista</button><button data-view="mapa">Mapa</button></div>
+      <div class="n-grid" id="nGrid" data-view="lista">
+        <div class="card v-mapa">
+          <div id="pickBar" class="pickbar" hidden><span id="pickTxt"></span><button id="pickOff">Desistir</button></div>
           <div class="pills" id="salSeg" style="margin-bottom:10px"></div>
           <div id="salTools" class="sal-tools" hidden>
             <div class="row" style="align-items:center">
@@ -87,12 +147,7 @@
           <div id="comboBox" style="margin-bottom:10px" hidden></div>
           <div class="mapbox" id="mapBox"><svg id="map" viewBox="115 95 860 907" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="areaCli"><path d="M345 105 L409 173 L504 264 L589 356 L618 337 L647 319 L715 374 L794 432 L886 548 L965 557 L965 1003 L690 1003 L250 716 L177 634 L144 542 L128 447 L133 356 L162 264 L214 185 L275 133Z"/></clipPath></defs><image class="plan" href="/planta.jpeg" width="979" height="1002" clip-path="url(#areaCli)"/><g id="layer"></g></svg></div>
         </div>
-      </div>
-      <div style="display:grid;gap:16px;align-content:start;min-width:0">
-        <div class="card">
-          <div class="row" style="align-items:center;margin-bottom:8px"><h2 style="margin:0">Reservas</h2><button id="addWpp" class="primary" style="flex:0 0 auto">+ Nova reserva</button></div>
-          <div class="list" id="resList"></div>
-        </div>
+      <div class="v-lista">
         <div class="card form" id="newForm" hidden>
           <h2 id="nfTitle">Nova reserva</h2>
           <div class="row" id="nfDateRow"><label for="nfDate">Data<input id="nfDate" type="date"></label></div>
@@ -104,11 +159,18 @@
           <div id="nfMsg"></div>
           <div class="row"><button class="primary" id="nfSave">Salvar</button><button id="nfCancel">Cancelar</button></div>
         </div>
+        <div id="suggBox" style="display:grid;gap:8px"></div>
+        <div class="card">
+          <div class="l-top"><h2>Reservas</h2><button id="addWpp" class="primary">+ Nova reserva</button></div>
+          <div class="seg" id="resSeg"></div>
+          <div class="list" id="resList"></div>
+        </div>
         <div class="card">
           <div class="row" style="align-items:center;margin-bottom:8px"><h2 style="margin:0">Sem reserva</h2><button id="addWalk" style="flex:0 0 auto">+ Chegou</button></div>
           <div class="list" id="walkList"></div>
         </div>
       </div>
+    </div>
     </div>
 
     <div data-pane="agenda" class="grid2" hidden>
@@ -150,6 +212,11 @@
     </div>
 
     <div data-pane="ajustes" class="grid2" hidden>
+      <div class="card form">
+        <h2 style="margin:0">Seu nome no painel</h2>
+        <p class="hint" style="margin:0">Aparece no registro de quem cancelou ou mudou uma reserva. Vale para o login que está aberto agora.</p>
+        <div class="row" style="align-items:end"><label for="meuNome">Nome<input id="meuNome" maxlength="40" autocomplete="name"></label><button class="primary" id="meuNomeOk" style="flex:0 0 auto">Salvar nome</button></div>
+      </div>
       <div class="card form">
         <h2 style="margin:0">Dias de funcionamento</h2>
         <p class="hint" style="margin:0">Normal: terça a sábado. Use para feriados: fechar um dia que abriria, ou abrir uma segunda ou domingo.</p>
@@ -203,7 +270,7 @@ const TABLES=[
 const DECK=[["35",4,400,277,45],["34",4,321,215,45],["33",2,270,250,45],["32",2,243,313,45],["31",4,205,371,135],["36",2,338,331,45],["28",2,357,402,45],["29",2,300,458,45],["30",4,229,514,45],["27",4,370,659,45],["26",4,435,722,45],["25",2,509,786,45],["24",2,566,844,45]].map(([id,seats,x,y,rot])=>({id,seats,x,y,rot}));
 const BALCAO=[[713,541],[728,557],[743,573],[758,589],[773,605]];
 const SIZE={s:[24,24],q:[32,36],r:[30,46],l:[30,66]};
-const CAP={salao:68,deck:38}, LIMIT=51, CUTOFF=20*60+30; // 20h30: reservas que não chegaram vão para "Não chegaram" (a gerente confirma)
+const CAP={salao:68,deck:38}, LIMIT=51, CUTOFF=20*60+30, CLOSE=22*60, CHEGADA=18*60+30; // 20h30: reservas que não chegaram vão para "Não chegaram" (a gerente confirma)
 const TIMES=["19:00","19:15","19:30","19:45"];
 const NS="http://www.w3.org/2000/svg";
 
@@ -211,6 +278,7 @@ function spNow(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{tim
 function spDate(off){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo"}).format(new Date(Date.now()+off*864e5));}
 function label(iso,i){const [y,m,d]=iso.split("-").map(Number);const s=new Date(Date.UTC(y,m-1,d,12)).toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"2-digit",timeZone:"UTC"});return i===0?"Hoje, "+s:i===1?"Amanhã, "+s:i===-1?"Ontem, "+s:s;}
 
+let P=[], openId=null, resF="todas", closeOpen=false; // P: reservas de noites passadas ainda sem registro
 let gDay=spDate(0), R=[], W=[], E=[], NS_COUNT={}, picked=null, chan=null;
 let MAPN={salao:"padrao",mesas:[]}, SALOES=[], selT=null, addN=4, lastSave=0; // salão da noite (padrão, vazio ou guardado)
 
@@ -218,8 +286,11 @@ let MAPN={salao:"padrao",mesas:[]}, SALOES=[], selT=null, addN=4, lastSave=0; //
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   $("login").hidden=!!session;$("app").hidden=!session;
-  if(session)start();
+  if(session){euSou(session.user);start();}
 }
+function euSou(u){const n=u?.user_metadata?.nome||"";$("meuNome").value=n;$("quemSou").textContent=n||u?.email||"";}
+$("meuNomeOk").onclick=async()=>{const nome=$("meuNome").value.trim();if(!nome){toast("Escreva seu nome.");return;}
+  const {data,error}=await sb.auth.updateUser({data:{nome}});if(error){toast("Não salvou: "+error.message);return;}euSou(data.user);toast("Nome salvo.");};
 $("lBtn").onclick=async()=>{
   $("lBtn").disabled=true;$("lMsg").innerHTML="";
   const {error}=await sb.auth.signInWithPassword({email:$("lEmail").value.trim(),password:$("lPass").value});
@@ -232,11 +303,13 @@ $("logout").onclick=async()=>{await sb.auth.signOut();if(chan)sb.removeChannel(c
 
 // ---------- dados ----------
 async function load(){
-  const [r,w,e,mp]=await Promise.all([
+  const [r,w,e,mp,pend]=await Promise.all([
     sb.from("reservas").select("*").eq("dia",gDay).neq("status","cancelada").order("horario"),
     sb.from("fila").select("*").eq("dia",gDay).neq("modo","saiu").order("chegada"),
     sb.from("eventos").select("*").order("contatado").order("criado_em",{ascending:false}).limit(30),
-    sb.from("mapa_noite").select("salao,mesas").eq("dia",gDay).maybeSingle()]);
+    sb.from("mapa_noite").select("salao,mesas").eq("dia",gDay).maybeSingle(),
+    sb.from("reservas").select("id,dia,nome,pessoas,horario,mesa,status").eq("status","aguardando").gte("dia",spDate(-7)).lte("dia",spDate(0)).order("dia",{ascending:false}).order("horario")]);
+  if(pend.data){const n=spNow();P=pend.data.filter(x=>x.dia<n.day||n.min>=CLOSE);}
   if(r.error){toast("Erro ao carregar reservas. Confira a internet.");return;}
   R=r.data;W=w.data||[];E=e.data||[];if(tab==="agenda")loadUp();if(tab==="canceladas")loadCanc();
   if(!drag&&Date.now()-lastSave>1500){MAPN=mp&&mp.data?{salao:mp.data.salao,mesas:mp.data.mesas||[]}:{salao:"padrao",mesas:[]};if(selT&&!MAPN.mesas.some(m=>m.id===selT))selT=null;}
@@ -300,7 +373,8 @@ function start(){
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"reservas"},p=>{if(p.new.origem==="link")toast(`Nova reserva: ${p.new.nome}, ${p.new.pessoas} pessoa(s), ${p.new.dia.split("-").reverse().slice(0,2).join("/")} ${p.new.horario}`);load();})
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"eventos"},p=>{toast(`Novo pedido de evento: ${p.new.nome}`);load();})
     .on("postgres_changes",{event:"*",schema:"public",table:"fila"},()=>load())
-    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"reservas"},()=>load())
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"reservas"},p=>{const o=R.find(x=>x.id===p.new.id),d=()=>p.new.dia.split("-").reverse().slice(0,2).join("/");
+      if(p.new.resposta&&o&&o.resposta!==p.new.resposta)toast(p.new.resposta==="vai"?`${p.new.nome} confirmou: vem dia ${d()}.`:`${p.new.nome} avisou que não vem dia ${d()}. A reserva foi cancelada.`);load();})
     .on("postgres_changes",{event:"*",schema:"public",table:"mapa_noite"},p=>{const n=p.new||{};if(n.dia===gDay&&!drag&&Date.now()-lastSave>1500){MAPN={salao:n.salao,mesas:n.mesas||[]};if(selT&&!MAPN.mesas.some(m=>m.id===selT))selT=null;render();}})
     .on("postgres_changes",{event:"*",schema:"public",table:"saloes"},()=>loadSaloes())
     .subscribe();
@@ -317,17 +391,19 @@ async function wxLoad(){
 }
 async function wxRender(){
   await wxLoad();
-  const body=$("wxBody"),deck=$("wxDeck");deck.innerHTML="";
+  const body=$("wxBody"),deck=$("wxDeck"),sum=$("wxSum");deck.innerHTML="";sum.textContent="Sem previsão";
   if(WX===false){body.innerHTML=`<p class="hint" style="margin:0">Não deu para carregar a previsão agora. Confira a internet.</p>`;return;}
   const hrs=["19","20","21","22","23"].map(h=>WX.time.indexOf(`${gDay}T${h}:00`)).filter(i=>i>=0);
   if(!hrs.length){body.innerHTML=`<p class="hint" style="margin:0">A previsão sai até 16 dias antes. Para essa noite ainda não tem.</p>`;return;}
   const prob=i=>WX.precipitation_probability[i]??0, mm=i=>WX.precipitation[i]??0;
   body.innerHTML=hrs.map(i=>{const [ic,txt]=wxIcon(WX.weather_code[i]);const wet=prob(i)>=50||mm(i)>=0.5;
     return `<div class="wx-h ${wet?"wet":""}" title="${txt}"><span>${WX.time[i].slice(11,13)}h</span><span class="ic">${ic}</span><strong>${Math.round(WX.temperature_2m[i])}°</strong><span class="rain">💧${prob(i)}%</span></div>`;}).join("");
+  const m=hrs.find(i=>WX.time[i].includes("T20:"))??hrs[0];sum.textContent=`${wxIcon(WX.weather_code[m])[0]} ${Math.round(WX.temperature_2m[m])}°`;
   const maxP=Math.max(...hrs.map(prob)), sumMm=hrs.reduce((a,i)=>a+mm(i),0);
-  deck.innerHTML=maxP>=60||sumMm>=1?`<span class="status s-closed">Deck: chuva provável</span>`:maxP>=30?`<span class="status s-warn">Deck: pode chover</span>`:`<span class="status s-open">Deck: tempo firme</span>`;
+  deck.innerHTML=maxP>=60||sumMm>=1?`<span class="status s-closed">Chuva provável</span>`:maxP>=30?`<span class="status s-warn">Pode chover</span>`:`<span class="status s-open">Tempo firme</span>`;
 }
 setInterval(wxRender,30*60e3);
+$("wxTog").onclick=()=>{const b=$("wxBox");b.hidden=!b.hidden;$("wxTog").setAttribute("aria-expanded",String(!b.hidden));};
 
 // ---------- regras ----------
 const active=r=>r.status!=="cancelada"&&r.status!=="nao_veio";
@@ -370,25 +446,48 @@ function waHref(num,txt){
   if(!isAndroid)return `href="${web}" target="_blank" rel="noopener"`;
   return `href="intent://send?phone=${num}&amp;text=${q}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=${encodeURIComponent(web)};end"`;
 }
-function confLink(r){
-  const digits=String(r.telefone||"").replace(/\D/g,"");if(digits.length<10)return `<span class="hint">Sem WhatsApp para confirmar</span>`;
-  const num=digits.length<=11?"55"+digits:digits;
+const SITE="https://restauranteocedro.com.br/confirmar?r=";
+function confLink(r,curto){
+  const num=waNum(r.telefone);if(!num)return "";
   const d=r.dia.split("-").reverse().slice(0,2).join("/");
-  const txt=`Olá, ${r.nome}! Sua reserva no O Cedro está confirmada para ${d}, ${r.pessoas} pessoa(s), chegada às ${r.horario}.\nLembrando que a mesa fica reservada até as 20h. Te esperamos!`;
-  return `<a class="wbtn wconf" ${waHref(num,txt)}>${r.confirmada?"Confirmação enviada ✓ (reenviar)":"Confirmar no WhatsApp"}</a>`;
+  const txt=`Olá, ${r.nome}! Sua reserva no O Cedro: ${d}, ${r.pessoas} pessoa(s), chegada às ${r.horario}.\nToque no link e diga se você vem: ${SITE}${r.id}\nA mesa fica reservada até as 20h. Te esperamos!`;
+  return `<a class="wbtn wconf" ${waHref(num,txt)}>${r.confirmada?"Reenviar link":curto?"Confirmar":"Confirmar no WhatsApp"}</a>`;
 }
 
 function waNum(t){const d=String(t||"").replace(/\D/g,"");return d.length<10?null:(d.length<=11?"55"+d:d);}
 function remLink(r){
   const num=waNum(r.telefone);if(!num)return "";
-  const txt=`Olá, ${r.nome}! Passando para lembrar da sua reserva hoje no O Cedro, ${r.pessoas} pessoa(s), chegada às ${r.horario}.\nA mesa fica reservada até as 20h. Até logo!`;
-  return `<a class="wbtn wrem" style="background:var(--warn)" ${waHref(num,txt)}>${r.lembrada?"Lembrete enviado ✓":"Lembrar no WhatsApp"}</a>`;
+  const pede=r.resposta==="vai"?"":`\nAinda vem? Responda pelo link: ${SITE}${r.id}`;
+  const txt=`Olá, ${r.nome}! Passando para lembrar da sua reserva hoje no O Cedro, ${r.pessoas} pessoa(s), chegada às ${r.horario}.${pede}\nA mesa fica reservada até as 20h. Até logo!`;
+  return `<a class="wbtn wrem" ${waHref(num,txt)}>${r.lembrada?"Lembrar de novo":"Lembrar"}</a>`;
+}
+// Sexta e sábado têm mais faltas: quem recebeu a mensagem e não respondeu também ganha um lembrete no dia.
+const fimDeSemana=dia=>[5,6].includes(wdOf(dia));
+const pedeLembrete=r=>r.dia===spNow().day&&fimDeSemana(r.dia)&&r.confirmada&&!r.lembrada;
+const faltaConf=r=>r.status==="aguardando"&&!isLate(r)&&r.resposta!=="vai"&&(!r.confirmada||pedeLembrete(r));
+// O próximo passo da reserva: um botão só.
+function proximo(r){
+  const hoje=r.dia===spNow().day, antes=!hoje||spNow().min<CHEGADA, tel=waNum(r.telefone);
+  const mesa=`<button class="primary" data-act="pick">Escolher mesa</button>`, chegou=`<button class="primary" data-act="arrive">Chegou</button>`;
+  if(r.status==="chegou")return `<button data-act="leave">Liberar mesa</button>`;
+  if(r.status!=="aguardando")return "";
+  if(isLate(r))return `${chegou}<button data-act="noshow">Não veio</button>`;
+  if(resF==="falta")return !tel?`<button class="primary" data-act="edit">Pôr número</button>`:r.confirmada?remLink(r):confLink(r,true);
+  if(!r.mesa)return mesa;
+  if(antes&&tel&&r.resposta!=="vai"){if(!r.confirmada)return confLink(r,true);if(pedeLembrete(r))return remLink(r);}
+  return hoje?chegou:"";
+}
+function quemFoi(r){ // registro de quem mudou a situação da reserva
+  if(!r.status_em)return "";
+  const v={cancelada:"Cancelada",chegou:"Chegada marcada",saiu:"Mesa liberada",nao_veio:"Falta marcada",aguardando:"Restaurada"}[r.status];
+  const q=new Date(r.status_em).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).replace(", "," às ");
+  return `${v} ${r.status_por==="cliente"?"pelo cliente, no link,":r.status_por?"por "+esc(r.status_por):""} em ${q}`.replace("  "," ");
 }
 
 // ---------- canceladas: histórico e desfazer ----------
 function cancCard(r){
   return `<div class="item canc" data-c="${r.id}"><span class="who">${esc(r.nome)}</span><span class="status s-closed">Cancelada</span>
-    <span class="meta">${fmtDia(r.dia)} · ${r.pessoas} pessoa(s) · ${r.horario} · ${r.area==="deck"?"Deck":"Salão"}${r.mesa?` · estava na mesa ${r.mesa.replace("+extra"," + extra")}`:""} · ${esc(r.telefone)}${r.obs?`<br>${esc(r.obs)}`:""}</span>
+    <span class="meta">${fmtDia(r.dia)} · ${r.pessoas} pessoa(s) · ${r.horario} · ${r.area==="deck"?"Deck":"Salão"}${r.mesa?` · estava na mesa ${r.mesa.replace("+extra"," + extra")}`:""} · ${esc(r.telefone)}${r.obs?`<br>${esc(r.obs)}`:""}${r.status_em?`<br><strong>${quemFoi(r)}</strong>`:""}</span>
     <span class="acts"><button data-act="restore">Restaurar reserva</button></span></div>`;
 }
 // Volta a reserva para "Aguardando". Só devolve a mesa se ela ainda existir no salão da noite e estiver livre.
@@ -420,9 +519,9 @@ async function restore(id){
 // ---------- tela ----------
 function render(){
   const sal=seats("salao"),deck=seats("deck");
-  $("kSal").textContent=`${sal} / ${CAP.salao}`;$("kDeck").textContent=`${deck} / ${CAP.deck}`;
+  $("kSal").textContent=`${sal}/${CAP.salao}`;$("kDeck").textContent=`${deck}/${CAP.deck}`;
   $("barFill").style.width=Math.min(100,sal/CAP.salao*100)+"%";
-  $("kLink").innerHTML=sal<LIMIT?`<span class="status s-open">Aberto</span>`:sal>=CAP.salao?`<span class="status s-closed">Fechado · salão 100%</span>`:`<span class="status s-warn">Fechado · só WhatsApp</span>`;
+  $("kLink").innerHTML=sal<LIMIT?`<span class="status s-open">Aberto</span>`:sal>=CAP.salao?`<span class="status s-closed">Fechado</span>`:`<span class="status s-warn">Só WhatsApp</span>`;
   $("suggBox").innerHTML=suggestions().map(({w,t})=>`<div class="sugg"><p><strong>Mesa ${t.id}</strong> (${t.seats} lugares) livre → <strong>${esc(w.nome)}</strong>, ${w.pessoas} pessoa(s), no ${w.onde==="deck"?"deck":"balcão"} desde ${w.chegada}</p><button class="primary" data-w="${w.id}" data-t="${t.id}">Encaixar</button></div>`).join("");
   const byTime=(a,b)=>a.horario.localeCompare(b.horario);
   const grpWait=R.filter(r=>r.status==="aguardando"&&!isLate(r)).sort(byTime);
@@ -430,16 +529,27 @@ function render(){
   const grpLate=R.filter(r=>isLate(r)).sort(byTime);
   const grpNo=R.filter(r=>r.status==="nao_veio").sort(byTime);
   const card=r=>{
-    const nf=NS_COUNT[r.telefone]||0;
-    const st={chegou:`<span class="status s-open">Chegou</span>`,nao_veio:`<span class="status s-closed">Não veio</span>`,saiu:`<span class="status">Saiu</span>`}[r.status]||(isLate(r)?`<span class="status s-closed">Não chegou</span>`:`<span class="status s-warn">Aguardando</span>`);
-    return `<div class="item ${picked?.kind==="r"&&picked.id===r.id?"sel":""}" data-r="${r.id}">
-      <span class="who">${esc(r.nome)}${!r.vista&&r.origem==="link"?` <span class="tag">nova</span>`:""}</span>${st}
-      <span class="meta">${r.pessoas} pessoa(s) · ${r.horario} · ${r.area==="deck"?"Deck":"Salão"} · ${r.mesa?`<span class="tag">Mesa ${r.mesa.replace("+extra"," + extra")}</span>`:"sem mesa"} · ${r.origem==="link"?"pelo link":"WhatsApp"} · ${esc(r.telefone)} ${nf?`<span class="flag">${nf} falta(s) antes</span>`:""}${r.obs?`<br>${esc(r.obs)}`:""}</span>
-      ${r.status==="nao_veio"||r.status==="saiu"?"":`<span class="acts">${isLate(r)?`<button class="primary" data-act="noshow">Confirmar que não vem</button>`:""}<button data-act="pick">${r.mesa?"Trocar mesa":"Escolher mesa"}</button>${r.status==="aguardando"?`<button data-act="arrive">Chegou</button>`:""}<button data-act="edit">Editar</button>${r.status==="aguardando"?`<button data-act="cancel">Cancelar</button>`:""}${r.status==="chegou"?`<button data-act="leave">Liberar mesa</button>`:""}${r.mesa&&r.status==="aguardando"&&!isLate(r)?confLink(r):""}${r.status==="aguardando"&&r.dia===spNow().day&&!isLate(r)?remLink(r):""}</span>`}
+    const nf=NS_COUNT[r.telefone]||0, ag=r.status==="aguardando", late=isLate(r), aberto=openId===r.id, tel=waNum(r.telefone), nx=proximo(r);
+    const conf=!ag||late?"":r.resposta==="vai"?`<span class="ok">Confirmou ✓</span>`:!tel?`<span class="falta">Sem WhatsApp</span>`:r.confirmada?`<span>${r.lembrada?"Lembrado":"Enviado"}, sem resposta</span>`:`<span class="falta">Falta confirmar</span>`;
+    const mesa=r.mesa?r.mesa.replace("extra","ex"):"";
+    return `<div class="res ${picked?.kind==="r"&&picked.id===r.id?"sel":""}" data-r="${r.id}">
+      <button class="res-h" data-act="abrir" aria-expanded="${aberto}">
+        ${mesa?`<span class="r-mesa ${mesa.includes("+")||mesa.length>3?"multi":""}">${mesa.includes("+")?esc(mesa).split("+").join("+<wbr>"):`<small>mesa</small>${esc(mesa)}`}</span>`:`<span class="r-mesa sem">sem<br>mesa</span>`}
+        <span class="r-pes">${r.pessoas}<small>${r.pessoas===1?"pessoa":"pess."}</small></span>
+        <span><span class="r-nome">${esc(r.nome)}${!r.vista&&r.origem==="link"?` <span class="tag">nova</span>`:""}</span>
+          <span class="r-meta"><span>${r.horario}</span><span>${r.area==="deck"?"Deck":"Salão"}</span>${conf}${nf?`<span class="bad">${nf} falta(s) antes</span>`:""}</span></span>
+      </button>
+      ${nx?`<div class="r-next">${nx}</div>`:""}
+      ${r.obs?`<p class="r-obs">${esc(r.obs)}</p>`:""}
+      ${aberto?`<div class="r-mais"><p>${tel?`WhatsApp ${esc(r.telefone)}`:"Sem WhatsApp"} · ${r.origem==="link"?"reservou pelo link":"feita pela equipe"}${r.status_em?`<br>${quemFoi(r)}`:""}</p>
+        <div class="acts">${ag||r.status==="chegou"?`${r.mesa||nx.indexOf('"pick"')<0?`<button data-act="pick">${r.mesa?"Trocar mesa":"Escolher mesa"}</button>`:""}${ag&&nx.indexOf('"arrive"')<0?`<button data-act="arrive">Chegou</button>`:""}<button data-act="edit">Editar</button>`:""}${ag&&!late&&nx.indexOf("wconf")<0?confLink(r):""}${ag&&!late&&r.dia===spNow().day&&nx.indexOf("wrem")<0?remLink(r):""}${r.status==="nao_veio"?`<button data-act="back">Marcar de novo como aguardando</button>`:""}</div>
+        ${ag?`<button class="r-canc" data-act="cancel">Cancelar reserva</button>`:""}</div>`:""}
     </div>`;};
   const sec=(t,cls,arr,extra)=>`<div class="sec"><div class="sec-h ${cls}">${t} <span class="tag">${arr.length}</span></div>${extra||""}${arr.length?arr.map(card).join(""):`<p class="hint" style="margin:0">Nenhuma.</p>`}</div>`;
-  $("resList").innerHTML=R.length?(
-    (grpLate.length?sec("Não chegaram · confirmar","s-closed",grpLate,`<p class="hint" style="margin:0 0 6px">Passou das 20h30. Toque em “Confirmar que não vem” para liberar a mesa, ou em “Chegou”.</p>`):"")
+  const falta=R.filter(faltaConf).sort((a,b)=>(waNum(a.telefone)?0:1)-(waNum(b.telefone)?0:1)||byTime(a,b));
+  $("resSeg").innerHTML=[["todas","Todas",R.length],["falta","Falta confirmar",falta.length]].map(([k,t,n])=>`<button data-f="${k}" class="${resF===k?"on":""}">${t}<span class="n">${n}</span></button>`).join("");
+  $("resList").innerHTML=resF==="falta"?(falta.length?(gDay===spNow().day&&fimDeSemana(gDay)?`<p class="hint" style="margin:0">Sexta e sábado têm mais faltas. Quem não respondeu à confirmação aparece aqui para receber um lembrete.</p>`:"")+falta.map(card).join(""):`<p class="hint">Ninguém falta confirmar nesta noite.</p>`):R.length?(
+    (grpLate.length?sec("Não chegaram · confirmar","s-closed",grpLate,`<p class="hint" style="margin:0 0 6px">Passou das 20h30. Marque se cada uma chegou ou não veio. “Não veio” libera a mesa.</p>`):"")
     +sec("Aguardando","s-warn",grpWait)
     +sec("Chegaram","s-open",grpIn)
     +(grpNo.length?sec("Não vieram","",grpNo):"")
@@ -452,8 +562,29 @@ function render(){
   $("evList").innerHTML=E.length?E.map(e=>`<div class="item" data-e="${e.id}" style="${e.contatado?"opacity:.55":""}"><span class="who">${esc(e.nome)}</span><span class="status ${e.contatado?"s-open":"s-warn"}">${e.contatado?"Contatado":"Falar com cliente"}</span>
     <span class="meta">${esc(e.tipo)} · ${e.pessoas} pessoas${e.data?` · ${e.data.split("-").reverse().join("/")}`:""} · ${esc(e.telefone)}${e.obs?`<br>${esc(e.obs)}`:""}</span>
     <span class="acts"><button data-act="done">${e.contatado?"Reabrir":"Marcar como contatado"}</button></span></div>`).join(""):`<p class="hint">Nenhum pedido de evento.</p>`;
-  drawMap();
+  drawClose();drawMap();
 }
+// ---------- fechamento da noite ----------
+function drawClose(){
+  $("closeBox").hidden=!P.length;if(!P.length)return;
+  $("closeBox").innerHTML=`<div class="fecha-h"><span><strong>Fechamento:</strong> ${P.length===1?"1 reserva":P.length+" reservas"} sem marcar se veio</span><button data-act="ver" aria-expanded="${closeOpen}">${closeOpen?"Fechar":"Resolver"}</button></div>
+    ${closeOpen?`<div class="list">${P.map(r=>`<div class="item" data-p="${r.id}"><span><span class="who">${esc(r.nome)}</span><br><span class="meta">${fmtDia(r.dia)} · ${r.horario} · ${r.pessoas} pessoa(s)${r.mesa?` · mesa ${esc(r.mesa)}`:""}</span></span>
+      <span class="acts"><button class="primary" data-act="veio">Veio</button><button data-act="faltou">Não veio</button></span></div>`).join("")}</div>`:""}`;
+}
+$("closeBox").addEventListener("click",async e=>{const b=e.target.closest("button[data-act]");if(!b)return;
+  if(b.dataset.act==="ver"){closeOpen=!closeOpen;drawClose();return;}
+  const r=P.find(x=>x.id===b.closest("[data-p]").dataset.p),veio=b.dataset.act==="veio";b.disabled=true;
+  if(!await upd("reservas",r.id,veio?{status:"saiu"}:{status:"nao_veio",mesa:null})){b.disabled=false;return;}
+  toast(`${r.nome}: ${veio?"veio":"não veio"}.`,{txt:"Desfazer",fn:()=>desfazer(r)});load();});
+// Volta a reserva ao que era antes do toque. Se a mesa já foi dada a outra pessoa, volta sem mesa.
+async function desfazer(r){const livre=!r.mesa||r.dia!==gDay||r.mesa.split("+").every(m=>{if(m==="extra")return true;const o=whoAt(m);return !o||o.id===r.id;});
+  if(await upd("reservas",r.id,{status:r.status,mesa:livre?r.mesa:null})){toast(livre?`${r.nome}: desfeito.`:`${r.nome}: desfeito. A mesa ${r.mesa} já está em uso, escolha outra.`);load();}}
+// No celular e no tablet em pé, lista e mapa se alternam.
+function setView(v){$("nGrid").dataset.view=v;$("viewSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));}
+$("viewSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-view]");if(b)setView(b.dataset.view);});
+$("resSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(b){resF=b.dataset.f;render();}});
+function irAoMapa(){setView("mapa");const y=$("pickBar").getBoundingClientRect().top;if(y<0||y>innerHeight*.6)$("nGrid").scrollIntoView({block:"start"});}
+$("pickOff").onclick=()=>{picked=null;multi=null;setView("lista");render();};
 function el(tag,a){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e;}
 function drawMap(){
   const L=$("layer");L.textContent="";
@@ -473,9 +604,10 @@ function drawMap(){
     const tx=el("text",{class:"t-num",transform:`rotate(${-(t.rot||0)})`});tx.textContent=t.id;g.appendChild(tx);
     if(!t.shape){const o=whoAt(t.id),s=el("text",{class:"t-name",y:h/2+22,transform:`rotate(${-(t.rot||0)})`});s.textContent=o?o.nome:t.seats+" lug.";g.appendChild(s);}
     L.appendChild(g);});
-  $("mapHint").textContent=need?`Encaixando ${need.nome} (${need.pessoas}). Toque numa mesa com borda amarela${need.pessoas>4&&!free?" ou escolha uma montagem abaixo":""}.`
+  $("pickBar").hidden=!need;if(need)$("pickTxt").textContent=`Mesa para ${need.nome} (${need.pessoas})`;
+  $("mapHint").textContent=need?`Toque numa mesa com borda amarela${need.pessoas>4&&!free?" ou escolha uma montagem abaixo":""}.`
     :free?"Toque numa mesa para mudar número ou lugares. Arraste para mudar de lugar. Para encaixar, use “Escolher mesa” na reserva."
-    :"Toque em “Escolher mesa” numa reserva ou grupo e depois numa mesa do mapa. No computador, dá para arrastar as mesas com o mouse.";
+    :"Para encaixar, use “Escolher mesa” na reserva. No computador, dá para arrastar as mesas.";
   const co=need&&need.pessoas>4?comboOptions(need.pessoas):[];
   if(multi&&need){const ids=[...multi],cap=mesaCap(ids.join("+")||"x");
     $("comboBox").innerHTML=`<div class="msg"><strong>Juntar mesas:</strong> toque nas mesas livres do mapa para juntar.<br>${ids.length?`Escolhidas: <strong>${ids.join(" + ")}</strong> = ${cap} lugares ${cap>=need.pessoas?"✓":`(faltam ${need.pessoas-cap})`}`:"Nenhuma escolhida ainda."}</div>
@@ -585,10 +717,10 @@ svgEl.addEventListener("pointercancel",()=>{if(drag&&drag.moved)saveMap();drag=n
 
 // ---------- ações ----------
 async function assign(mesa){multi=null;
-  const obj=picked.kind==="r"?R.find(r=>r.id===picked.id):W.find(w=>w.id===picked.id);const kind=picked.kind;picked=null;
+  const obj=picked.kind==="r"?R.find(r=>r.id===picked.id):W.find(w=>w.id===picked.id);const kind=picked.kind;picked=null;setView("lista");
   const ok=kind==="r"?await upd("reservas",obj.id,{mesa,vista:true}):await upd("fila",obj.id,{mesa,modo:"jantando"});
   const nome=mesa.includes("+")?"montagem "+mesa.replace("+extra"," + mesa extra").split("+").join(" + "):"mesa "+mesa;
-  if(ok){toast(kind==="r"?`${obj.nome} → ${nome}. Agora toque em “Confirmar no WhatsApp”.`:`${obj.nome} → ${nome}`);load();}
+  if(ok){toast(kind==="r"?`${obj.nome} → ${nome}. ${waNum(obj.telefone)&&!obj.confirmada?" Agora toque em “Confirmar”.":""}`:`${obj.nome} → ${nome}`);load();}
 }
 $("comboBox").addEventListener("click",e=>{
   const m=e.target.closest("button[data-multi]");
@@ -614,20 +746,23 @@ $("resList").addEventListener("click",async e=>{
   if(e.target.closest("a.wconf")){upd("reservas",r.id,{confirmada:true,vista:true}).then(()=>setTimeout(load,500));return;}
   if(e.target.closest("a.wrem")){upd("reservas",r.id,{lembrada:true}).then(()=>setTimeout(load,500));return;}
   const b=e.target.closest("button[data-act]");
-  if(!b){if(!r.vista&&r.origem==="link"){await upd("reservas",r.id,{vista:true});load();}return;}
+  if(!b)return;
   const a=b.dataset.act;
-  if(a==="pick"){multi=null;picked={kind:"r",id:r.id};render();$("map").scrollIntoView({behavior:"smooth",block:"center"});if(r.mesa)toast(`Escolha a nova mesa para ${r.nome}. A mesa ${r.mesa} só é liberada quando você escolher a nova.`);return;}
+  if(a==="abrir"){openId=openId===r.id?null:r.id;render();if(!r.vista&&r.origem==="link"){r.vista=true;upd("reservas",r.id,{vista:true});}return;}
+  if(a==="pick"){multi=null;picked={kind:"r",id:r.id};render();irAoMapa();if(r.mesa)toast(`Escolha a nova mesa para ${r.nome}. A mesa ${r.mesa} só é liberada quando você escolher a nova.`);return;}
   if(a==="edit"){openForm("r",r);return;}
-  const patch={arrive:{status:"chegou",vista:true},cancel:{status:"cancelada"},leave:{status:"saiu"},noshow:{status:"nao_veio",mesa:null}}[a];
-  if(a==="noshow")toast(`${r.nome}: não veio. ${r.mesa?"Mesa "+r.mesa+" liberada.":""}`);
+  const patch={arrive:{status:"chegou",vista:true},cancel:{status:"cancelada"},leave:{status:"saiu"},noshow:{status:"nao_veio",mesa:null},back:{status:"aguardando"}}[a];
+  const antes={...r};
   if(!await upd("reservas",r.id,patch))return;
+  const feito={arrive:"chegou.",leave:"mesa liberada.",noshow:`não veio.${r.mesa?` Mesa ${r.mesa} liberada.`:""}`}[a];
+  if(feito)toast(`${r.nome}: ${feito}`,{txt:"Desfazer",fn:()=>desfazer(antes)});
   if(a==="cancel"){if(picked?.id===r.id){picked=null;multi=null;}
     toast(`Reserva de ${r.nome} cancelada.`,{txt:"Desfazer",fn:()=>restore(r.id)});}
   load();
 });
 $("walkList").addEventListener("click",async e=>{
   const b=e.target.closest("button[data-act]");if(!b)return;const w=W.find(x=>x.id===e.target.closest("[data-w]").dataset.w);const a=b.dataset.act;
-  if(a==="pick"){multi=null;picked={kind:"w",id:w.id};render();$("map").scrollIntoView({behavior:"smooth",block:"center"});if(w.mesa)toast(`Escolha a nova mesa para ${w.nome}. A mesa ${w.mesa} só é liberada quando você escolher a nova.`);return;}
+  if(a==="pick"){multi=null;picked={kind:"w",id:w.id};render();irAoMapa();if(w.mesa)toast(`Escolha a nova mesa para ${w.nome}. A mesa ${w.mesa} só é liberada quando você escolher a nova.`);return;}
   const patch=a==="dine"?{modo:"jantando"}:{modo:"saiu",mesa:null};
   if(await upd("fila",w.id,patch))load();
 });
@@ -637,7 +772,7 @@ $("evList").addEventListener("click",async e=>{const b=e.target.closest("button[
   const ev=E.find(x=>x.id===e.target.closest("[data-e]").dataset.e);if(await upd("eventos",ev.id,{contatado:!ev.contatado}))load();});
 
 let nfKind="r", editing=null;
-function openForm(kind,rec){nfKind=kind;editing=rec||null;$("newForm").hidden=false;$("nfMsg").innerHTML="";
+function openForm(kind,rec){nfKind=kind;editing=rec||null;setView("lista");$("newForm").hidden=false;$("nfMsg").innerHTML="";
   $("nfName").value=rec?.nome||"";$("nfPhone").value=rec&&rec.telefone!=="—"?rec.telefone:"";$("nfObs").value=rec?.obs||"";$("nfPeople").value=rec?.pessoas||2;
   $("nfForce").checked=false;$("nfForceRow").hidden=true;
   $("nfDate").min=spDate(0);$("nfDate").value=rec?rec.dia:(gDay>=spDate(0)?gDay:spDate(0));
@@ -745,7 +880,7 @@ async function loadReport(){
   const link=valid.filter(r=>r.origem==="link").length;
   const k=(t,v,sub)=>`<div class="kpi">${t}<strong>${v}</strong>${sub?`<span class="hint" style="margin:0">${sub}</span>`:""}</div>`;
   $("rpKpis").innerHTML=k("Reservas",valid.length,`${sumP(valid)} pessoas`)+k("Compareceram",came.length,`${sumP(came)} pessoas`)
-    +k("Faltas",no.length,decided?`${Math.round(no.length/decided*100)}% das reservas`:"")+k("Canceladas",R2.length-valid.length,"")
+    +k("Faltas",no.length,decided?`${Math.round(no.length/decided*100)}% das reservas`:"")+k("Canceladas",R2.length-valid.length,"")+k("Sem registro",R2.filter(r=>r.status==="aguardando"&&r.dia<spNow().day).length,"não marcaram se veio")
     +k("Pelo link",valid.length?Math.round(link/valid.length*100)+"%":"—",`${link} link · ${valid.length-link} WhatsApp`)+k("Sem reserva",W2.length,`${sumP(W2)} pessoas`);
   const nights={};
   came.forEach(r=>{(nights[r.dia]=nights[r.dia]||{res:0,walk:0}).res+=r.pessoas;});
