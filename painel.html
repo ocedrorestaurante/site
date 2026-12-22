@@ -356,19 +356,27 @@ function suggestions(){
     if(fit&&(after||fit.seats-w.pessoas<=2)){used.add(fit.id);out.push({w,t:fit});}}
   return out;
 }
+// No tablet/celular Android, chama direto o app WhatsApp Business (com.whatsapp.w4b), sem passar pela página do WhatsApp Web.
+// Tablets costumam abrir sites em "modo computador" e se apresentam como Linux; por isso a checagem de tela de toque.
+const isAndroid=/Android/i.test(navigator.userAgent)||(/Linux/i.test(navigator.userAgent)&&navigator.maxTouchPoints>0);
+function waHref(num,txt){
+  const q=encodeURIComponent(txt).replace(/'/g,"%27"),web=`https://wa.me/${num}?text=${q}`;
+  if(!isAndroid)return `href="${web}" target="_blank" rel="noopener"`;
+  return `href="intent://send?phone=${num}&amp;text=${q}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=${encodeURIComponent(web)};end"`;
+}
 function confLink(r){
   const digits=String(r.telefone||"").replace(/\D/g,"");if(digits.length<10)return `<span class="hint">Sem WhatsApp para confirmar</span>`;
   const num=digits.length<=11?"55"+digits:digits;
   const d=r.dia.split("-").reverse().slice(0,2).join("/");
   const txt=`Olá, ${r.nome}! Sua reserva no O Cedro está confirmada para ${d}, ${r.pessoas} pessoa(s), chegada às ${r.horario}.\nLembrando que a mesa fica reservada até as 20h. Te esperamos!`;
-  return `<a class="wbtn wconf" href="https://wa.me/${num}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${r.confirmada?"Confirmação enviada ✓ (reenviar)":"Confirmar no WhatsApp"}</a>`;
+  return `<a class="wbtn wconf" ${waHref(num,txt)}>${r.confirmada?"Confirmação enviada ✓ (reenviar)":"Confirmar no WhatsApp"}</a>`;
 }
 
 function waNum(t){const d=String(t||"").replace(/\D/g,"");return d.length<10?null:(d.length<=11?"55"+d:d);}
 function remLink(r){
   const num=waNum(r.telefone);if(!num)return "";
   const txt=`Olá, ${r.nome}! Passando para lembrar da sua reserva hoje no O Cedro, ${r.pessoas} pessoa(s), chegada às ${r.horario}.\nA mesa fica reservada até as 20h. Até logo!`;
-  return `<a class="wbtn wrem" style="background:var(--warn)" href="https://wa.me/${num}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${r.lembrada?"Lembrete enviado ✓":"Lembrar no WhatsApp"}</a>`;
+  return `<a class="wbtn wrem" style="background:var(--warn)" ${waHref(num,txt)}>${r.lembrada?"Lembrete enviado ✓":"Lembrar no WhatsApp"}</a>`;
 }
 
 // ---------- canceladas: histórico e desfazer ----------
