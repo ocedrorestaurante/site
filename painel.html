@@ -82,6 +82,18 @@
 .v-mapa .pills button,#suggBox button,#addWalk{min-height:44px}
 .toast{width:max-content}
 @media(max-width:1000px){.f-hora{display:none}}
+/* montar o salão */
+.monta{display:grid;gap:6px;margin:0 0 12px;font-size:14px}
+.monta div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.monta strong{margin-right:4px}.monta .tag{font-size:13px;background:var(--bg)}.monta .falta{color:var(--warn);font-weight:600}
+.ml{display:grid;grid-template-columns:48px minmax(0,1fr) 58px 92px;align-items:center;gap:8px;width:100%;min-height:44px;padding:2px 6px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;text-align:left}
+.ml.sel{background:var(--bg);box-shadow:inset 0 0 0 2px var(--sel)}
+.ml .p{font:500 19px/1 var(--mono);text-align:right}.ml .h{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ml .nm{font-weight:600;line-height:1.2;overflow-wrap:anywhere}.ml .nm small{display:block;font-weight:400;color:var(--muted)}
+.ml .m{justify-self:end;text-align:center;font:500 15px/1.2 var(--mono)}.ml .m.sem{font:600 13px/1.2 var(--body);color:var(--salao);border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--surface)}
+@media (prefers-color-scheme:dark){.ml .m.sem{color:var(--ok)}}
+@media(max-width:560px){.ml{grid-template-columns:40px minmax(0,1fr) 44px 80px;gap:6px}}
+#resSeg button{padding-inline:6px;line-height:1.2}
 /* fechamento */
 .fecha{border-color:var(--warn);padding:12px 14px}
 .fecha-h{display:flex;align-items:center;justify-content:space-between;gap:12px}.fecha-h button{min-height:44px;flex:none}
@@ -162,6 +174,7 @@
         <div id="suggBox" style="display:grid;gap:8px"></div>
         <div class="card">
           <div class="l-top"><h2>Reservas</h2><button id="addWpp" class="primary">+ Nova reserva</button></div>
+          <div class="monta" id="montaBox"></div>
           <div class="seg" id="resSeg"></div>
           <div class="list" id="resList"></div>
         </div>
@@ -547,8 +560,9 @@ function render(){
     </div>`;};
   const sec=(t,cls,arr,extra)=>`<div class="sec"><div class="sec-h ${cls}">${t} <span class="tag">${arr.length}</span></div>${extra||""}${arr.length?arr.map(card).join(""):`<p class="hint" style="margin:0">Nenhuma.</p>`}</div>`;
   const falta=R.filter(faltaConf).sort((a,b)=>(waNum(a.telefone)?0:1)-(waNum(b.telefone)?0:1)||byTime(a,b));
-  $("resSeg").innerHTML=[["todas","Todas",R.length],["falta","Falta confirmar",falta.length]].map(([k,t,n])=>`<button data-f="${k}" class="${resF===k?"on":""}">${t}<span class="n">${n}</span></button>`).join("");
-  $("resList").innerHTML=resF==="falta"?(falta.length?(gDay===spNow().day&&fimDeSemana(gDay)?`<p class="hint" style="margin:0">Sexta e sábado têm mais faltas. Quem não respondeu à confirmação aparece aqui para receber um lembrete.</p>`:"")+falta.map(card).join(""):`<p class="hint">Ninguém falta confirmar nesta noite.</p>`):R.length?(
+  $("resSeg").innerHTML=[["todas","Todas",R.length],["falta","Falta confirmar",falta.length],["montar","Montar salão",""]].map(([k,t,n])=>`<button data-f="${k}" class="${resF===k?"on":""}">${t}${n===""?"":`<span class="n">${n}</span>`}</button>`).join("");
+  drawMonta();
+  $("resList").innerHTML=resF==="montar"?listaMontar():resF==="falta"?(falta.length?(gDay===spNow().day&&fimDeSemana(gDay)?`<p class="hint" style="margin:0">Sexta e sábado têm mais faltas. Quem não respondeu à confirmação aparece aqui para receber um lembrete.</p>`:"")+falta.map(card).join(""):`<p class="hint">Ninguém falta confirmar nesta noite.</p>`):R.length?(
     (grpLate.length?sec("Não chegaram · confirmar","s-closed",grpLate,`<p class="hint" style="margin:0 0 6px">Passou das 20h30. Marque se cada uma chegou ou não veio. “Não veio” libera a mesa.</p>`):"")
     +sec("Aguardando","s-warn",grpWait)
     +sec("Chegaram","s-open",grpIn)
@@ -563,6 +577,21 @@ function render(){
     <span class="meta">${esc(e.tipo)} · ${e.pessoas} pessoas${e.data?` · ${e.data.split("-").reverse().join("/")}`:""} · ${esc(e.telefone)}${e.obs?`<br>${esc(e.obs)}`:""}</span>
     <span class="acts"><button data-act="done">${e.contatado?"Reabrir":"Marcar como contatado"}</button></span></div>`).join(""):`<p class="hint">Nenhum pedido de evento.</p>`;
   drawClose();drawMap();
+}
+// ---------- montar o salão ----------
+const paraMontar=()=>R.filter(r=>r.status==="chegou"||(r.status==="aguardando"&&!isLate(r)));
+const lugares=n=>n+n%2; // mesas têm lugares pares: 3 pessoas pedem mesa de 4
+function drawMonta(){
+  const linha=(t,a)=>{const L=paraMontar().filter(r=>r.area===a);if(!L.length)return "";
+    const g={};L.forEach(r=>{const k=lugares(r.pessoas);g[k]=(g[k]||0)+1;});
+    const sem=L.filter(r=>!r.mesa);
+    return `<div><strong>${t}: ${L.length} ${L.length===1?"mesa":"mesas"}, ${L.reduce((s,r)=>s+r.pessoas,0)} pessoas</strong>${Object.keys(g).map(Number).sort((x,y)=>x-y).map(k=>`<span class="tag">${g[k]} de ${k} lugares</span>`).join("")}${sem.length?`<span class="falta">${sem.length} sem mesa</span>`:""}</div>`;};
+  $("montaBox").innerHTML=linha("Salão","salao")+linha("Deck","deck");
+}
+function listaMontar(){
+  const bloco=(t,a)=>{const L=paraMontar().filter(r=>r.area===a).sort((x,y)=>y.pessoas-x.pessoas||x.horario.localeCompare(y.horario));
+    return L.length?`<div><div class="sec-h">${t}</div>${L.map(r=>`<button class="ml ${picked?.kind==="r"&&picked.id===r.id?"sel":""}" data-r="${r.id}" data-act="pick"><span class="h">${r.horario}</span><span class="nm">${esc(r.nome)}${r.obs?`<small>${esc(r.obs)}</small>`:""}</span><span class="p">${r.pessoas}<span class="h"> p.</span></span>${r.mesa?`<span class="m">${esc(r.mesa.replace("extra","ex"))}</span>`:`<span class="m sem">Pôr mesa</span>`}</button>`).join("")}</div>`:"";};
+  return bloco("Salão","salao")+bloco("Deck","deck")||`<p class="hint">Nenhuma reserva nessa noite.</p>`;
 }
 // ---------- fechamento da noite ----------
 function drawClose(){
