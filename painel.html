@@ -45,7 +45,7 @@
   #viewSeg{display:none}
   .n-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
   .v-mapa{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
-  #map{max-height:calc(100vh - 170px)}
+  #map{max-height:calc(100vh - 215px)}
 }
 @media(max-width:859.98px){
   .n-grid[data-view=lista] .v-mapa,.n-grid[data-view=mapa] .v-lista{display:none}
@@ -82,10 +82,14 @@
 .v-mapa .pills button,#suggBox button,#addWalk{min-height:44px}
 .toast{width:max-content}
 @media(max-width:1000px){.f-hora{display:none}}
+.paleta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px;font-size:14px;color:var(--muted)}
+.paleta button{min-width:44px;min-height:44px;padding:4px 8px;font:500 16px var(--mono)}
+#tblEdit{border:2px solid var(--sel);background:var(--surface)}#tblEdit button,.sal-tools .row>button,#comboBox button{min-height:44px}
+.criar{display:grid;gap:8px}
 /* montar o salão */
 .monta{display:grid;gap:6px;margin:0 0 12px;font-size:14px}
 .monta div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
-.monta strong{margin-right:4px}.monta .tag{font-size:13px;background:var(--bg)}.monta .falta{color:var(--warn);font-weight:600}
+.monta strong{margin-right:4px}.monta button.tag{min-height:40px;padding:4px 10px}.monta .tag{font-size:13px;background:var(--bg)}.monta .falta{color:var(--warn);font-weight:600}
 .ml{display:grid;grid-template-columns:48px minmax(0,1fr) 58px 92px;align-items:center;gap:8px;width:100%;min-height:44px;padding:2px 6px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;text-align:left}
 .ml.sel{background:var(--bg);box-shadow:inset 0 0 0 2px var(--sel)}
 .ml .p{font:500 19px/1 var(--mono);text-align:right}.ml .h{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -134,19 +138,20 @@
         <div class="card v-mapa">
           <div id="pickBar" class="pickbar" hidden><span id="pickTxt"></span><button id="pickOff">Desistir</button></div>
           <div class="pills" id="salSeg" style="margin-bottom:10px"></div>
+          <div class="paleta" id="paleta"><span>Pôr mesa de</span><button data-n="2">2</button><button data-n="4">4</button><button data-n="6">6</button><button data-n="8">8</button><button data-n="10">10</button><button data-n="12">12</button><span>lugares</span></div>
           <div id="salTools" class="sal-tools" hidden>
             <div class="row" style="align-items:center">
-              <span class="lbl" style="margin:0;flex:0 0 auto">Mesa com</span>
+              <span class="lbl" style="margin:0;flex:0 0 auto">Outro tamanho</span>
               <div class="stepper"><button id="addMinus" aria-label="Menos um lugar">–</button><output id="addN">4</output><button id="addPlus" aria-label="Mais um lugar">+</button></div>
               <span class="lbl" style="margin:0;flex:0 0 auto">lugares</span>
               <button class="primary" id="addBtn" style="flex:0 0 auto">+ Mesa</button>
             </div>
             <div id="tblEdit" class="msg" hidden>
               <div class="row" style="align-items:end">
-                <label for="edNum" style="flex:1 1 90px">Número da mesa<input id="edNum" maxlength="6" autocomplete="off"></label>
+                <label for="edNum" style="flex:1 1 90px">Número da mesa<input id="edNum" maxlength="6" autocomplete="off" placeholder="Digite o número"></label>
                 <div style="flex:0 0 auto"><div class="lbl">Lugares</div><div class="stepper"><button id="edMinus" aria-label="Menos um lugar">–</button><output id="edN">4</output><button id="edPlus" aria-label="Mais um lugar">+</button></div></div>
               </div>
-              <div class="row" style="margin-top:8px"><button id="edRot">Girar</button><button id="edDel" style="color:var(--bad)">Tirar mesa</button><button id="edOk">Pronto</button></div>
+              <div class="row" style="margin-top:8px"><button id="edRot">Girar</button><button id="edSep">Separar mesas</button><button id="edDel" style="color:var(--bad)">Tirar mesa</button><button id="edOk">Pronto</button></div>
             </div>
             <div class="row" style="align-items:end">
               <label for="svName" style="flex:1 1 160px">Guardar esse salão<input id="svName" placeholder="Nome do salão. Ex.: Aniversário mesão" maxlength="40"></label>
@@ -423,9 +428,9 @@ const active=r=>r.status!=="cancelada"&&r.status!=="nao_veio";
 const seats=area=>R.filter(r=>r.area===area&&active(r)).reduce((a,r)=>a+r.pessoas,0);
 // Montagens (juntar mesas) — mesa salva como "10+11+12"
 const COMBOS=[
-  {id:"19+20",seats:8,txt:"19 + 20 (8 lugares)"},
-  {id:"05+06",seats:8,txt:"05 + 06 entre os pilares (8 lugares)"},
-  {id:"10+11+12",seats:20,txt:"10 + 11 + 12 no formato da 20 (até 20 lugares)"}];
+  {id:"19+20",seats:8,txt:"19 e 20 em uma mesa de 8"},
+  {id:"05+06",seats:8,txt:"05 e 06 em uma mesa de 8, entre os pilares"},
+  {id:"10+11+12",seats:20,txt:"10, 11 e 12 em uma mesa de 20"}];
 function mesaCap(m){const c=isStdMap()&&COMBOS.find(c=>c.id===m);if(c)return c.seats;return m.split("+").reduce((s,id)=>s+(id==="extra"?2:(curTables().find(t=>t.id===id)?.seats||0)),0);}
 let multi=null; // mesas escolhidas para juntar livremente
 const has=(mesa,id)=>!!mesa&&mesa.split("+").includes(id);
@@ -433,7 +438,7 @@ function comboOptions(n){
   if(!isStdMap())return [];
   const T=curTables();
   const out=COMBOS.filter(c=>c.seats>=n&&c.id.split("+").every(id=>T.some(t=>t.id===id)&&tableState(id)==="livre"));
-  T.filter(t=>t.seats===4&&tableState(t.id)==="livre"&&n>4&&n<=6).forEach(t=>out.push({id:t.id+"+extra",seats:6,txt:`${t.id} + mesa extra (6 lugares)`}));
+  T.filter(t=>t.seats===4&&tableState(t.id)==="livre"&&n>4&&n<=6).forEach(t=>out.push({id:t.id+"+extra",seats:6,txt:`${t.id} com a mesa extra, 6 lugares`}));
   return out.sort((a,b)=>a.seats-b.seats);
 }
 function tableState(id){
@@ -544,7 +549,7 @@ function render(){
   const card=r=>{
     const nf=NS_COUNT[r.telefone]||0, ag=r.status==="aguardando", late=isLate(r), aberto=openId===r.id, tel=waNum(r.telefone), nx=proximo(r);
     const conf=!ag||late?"":r.resposta==="vai"?`<span class="ok">Confirmou ✓</span>`:!tel?`<span class="falta">Sem WhatsApp</span>`:r.confirmada?`<span>${r.lembrada?"Lembrado":"Enviado"}, sem resposta</span>`:`<span class="falta">Falta confirmar</span>`;
-    const mesa=r.mesa?r.mesa.replace("extra","ex"):"";
+    const mesa=r.mesa?(semNumero(r.mesa)?"nº?":r.mesa.replace("extra","ex")):"";
     return `<div class="res ${picked?.kind==="r"&&picked.id===r.id?"sel":""}" data-r="${r.id}">
       <button class="res-h" data-act="abrir" aria-expanded="${aberto}">
         ${mesa?`<span class="r-mesa ${mesa.includes("+")||mesa.length>3?"multi":""}">${mesa.includes("+")?esc(mesa).split("+").join("+<wbr>"):`<small>mesa</small>${esc(mesa)}`}</span>`:`<span class="r-mesa sem">sem<br>mesa</span>`}
@@ -585,12 +590,12 @@ function drawMonta(){
   const linha=(t,a)=>{const L=paraMontar().filter(r=>r.area===a);if(!L.length)return "";
     const g={};L.forEach(r=>{const k=lugares(r.pessoas);g[k]=(g[k]||0)+1;});
     const sem=L.filter(r=>!r.mesa);
-    return `<div><strong>${t}: ${L.length} ${L.length===1?"mesa":"mesas"}, ${L.reduce((s,r)=>s+r.pessoas,0)} pessoas</strong>${Object.keys(g).map(Number).sort((x,y)=>x-y).map(k=>`<span class="tag">${g[k]} de ${k} lugares</span>`).join("")}${sem.length?`<span class="falta">${sem.length} sem mesa</span>`:""}</div>`;};
+    return `<div><strong>${t}: ${L.length} ${L.length===1?"mesa":"mesas"}, ${L.reduce((s,r)=>s+r.pessoas,0)} pessoas</strong>${Object.keys(g).map(Number).sort((x,y)=>x-y).map(k=>resF==="montar"?`<button class="tag" data-n="${k}" title="Pôr uma mesa de ${k} no mapa">${g[k]} de ${k} lugares</button>`:`<span class="tag">${g[k]} de ${k} lugares</span>`).join("")}${sem.length?`<span class="falta">${sem.length} sem mesa</span>`:""}</div>`;};
   $("montaBox").innerHTML=linha("Salão","salao")+linha("Deck","deck");
 }
 function listaMontar(){
   const bloco=(t,a)=>{const L=paraMontar().filter(r=>r.area===a).sort((x,y)=>y.pessoas-x.pessoas||x.horario.localeCompare(y.horario));
-    return L.length?`<div><div class="sec-h">${t}</div>${L.map(r=>`<button class="ml ${picked?.kind==="r"&&picked.id===r.id?"sel":""}" data-r="${r.id}" data-act="pick"><span class="h">${r.horario}</span><span class="nm">${esc(r.nome)}${r.obs?`<small>${esc(r.obs)}</small>`:""}</span><span class="p">${r.pessoas}<span class="h"> p.</span></span>${r.mesa?`<span class="m">${esc(r.mesa.replace("extra","ex"))}</span>`:`<span class="m sem">Pôr mesa</span>`}</button>`).join("")}</div>`:"";};
+    return L.length?`<div><div class="sec-h">${t}</div>${L.map(r=>`<button class="ml ${picked?.kind==="r"&&picked.id===r.id?"sel":""}" data-r="${r.id}" data-act="pick"><span class="h">${r.horario}</span><span class="nm">${esc(r.nome)}${r.obs?`<small>${esc(r.obs)}</small>`:""}</span><span class="p">${r.pessoas}<span class="h"> p.</span></span>${r.mesa?`<span class="m">${esc(semNumero(r.mesa)?"nº?":r.mesa.replace("extra","ex"))}</span>`:`<span class="m sem">Pôr mesa</span>`}</button>`).join("")}</div>`:"";};
   return bloco("Salão","salao")+bloco("Deck","deck")||`<p class="hint">Nenhuma reserva nessa noite.</p>`;
 }
 // ---------- fechamento da noite ----------
@@ -630,21 +635,20 @@ function drawMap(){
         g.appendChild(el("circle",{cx:(left?-1:1)*(w/2+8),cy:t.seats<=2?0:-h/2+(h/cnt)*(k+.5),r:6,fill:"var(--paper)",stroke:fill,"stroke-width":2}));}}
     const isSel=free&&selT===t.id&&!picked;
     g.appendChild(el("rect",{x:-w/2,y:-h/2,width:w,height:h,rx:free?5:4,fill,stroke:isSel?"var(--sel)":"#fff","stroke-width":isSel?5:1.5}));
-    const tx=el("text",{class:"t-num",transform:`rotate(${-(t.rot||0)})`});tx.textContent=t.id;g.appendChild(tx);
+    const tx=el("text",{class:"t-num",transform:`rotate(${-(t.rot||0)})`});tx.textContent=semNumero(t.id)?"nº?":t.id;g.appendChild(tx);
     if(!t.shape){const o=whoAt(t.id),s=el("text",{class:"t-name",y:h/2+22,transform:`rotate(${-(t.rot||0)})`});s.textContent=o?o.nome:t.seats+" lug.";g.appendChild(s);}
     L.appendChild(g);});
   $("pickBar").hidden=!need;if(need)$("pickTxt").textContent=`Mesa para ${need.nome} (${need.pessoas})`;
-  $("mapHint").textContent=need?`Toque numa mesa com borda amarela${need.pessoas>4&&!free?" ou escolha uma montagem abaixo":""}.`
+  $("mapHint").textContent=need?`${curTables().some(t=>tableState(t.id)==="livre"&&t.seats>=need.pessoas)?"Toque numa mesa com borda amarela ou crie uma do tamanho do grupo.":"Nenhuma mesa livre desse tamanho. Crie uma ou junte mesas."}`
     :free?"Toque numa mesa para mudar número ou lugares. Arraste para mudar de lugar. Para encaixar, use “Escolher mesa” na reserva."
-    :"Para encaixar, use “Escolher mesa” na reserva. No computador, dá para arrastar as mesas.";
+    :"Toque no tamanho para a mesa aparecer. Depois arraste e digite o número.";
   const co=need&&need.pessoas>4?comboOptions(need.pessoas):[];
   if(multi&&need){const ids=[...multi],cap=mesaCap(ids.join("+")||"x");
-    $("comboBox").innerHTML=`<div class="msg"><strong>Juntar mesas:</strong> toque nas mesas livres do mapa para juntar.<br>${ids.length?`Escolhidas: <strong>${ids.join(" + ")}</strong> = ${cap} lugares ${cap>=need.pessoas?"✓":`(faltam ${need.pessoas-cap})`}`:"Nenhuma escolhida ainda."}</div>
-      <div class="row" style="margin-top:8px"><button class="primary" data-multi="ok" ${ids.length<2||cap<need.pessoas?"disabled":""}>Confirmar junção</button><button data-multi="extra">${multi.has("extra")?"Tirar":"Somar"} mesa extra (+2)</button><button data-multi="cancel">Cancelar</button></div>`;}
-  else $("comboBox").innerHTML=(co.length?`<div class="lbl">Montagens livres para ${need.pessoas} pessoas:</div><div class="pills">${co.map(c=>`<button data-combo="${c.id}">${c.txt}</button>`).join("")}</div>`:(need&&need.pessoas>8?`<div class="msg bad">Nenhuma montagem padrão livre para ${need.pessoas} pessoas.</div>`:""))
-    +(need&&free&&!curTables().some(t=>tableState(t.id)==="livre"&&t.seats>=need.pessoas)?`<div class="msg">Nenhuma mesa livre com ${need.pessoas} lugares neste salão.</div>`:"")
-    +(need&&free?`<div style="margin-top:8px"><button class="primary" data-addfor="${need.pessoas}">Colocar mesa de ${need.pessoas} lugares para ${esc(need.nome)}</button></div>`:"")
-    +(need&&need.pessoas>4?`<div style="margin-top:8px"><button data-multi="start">Juntar outras mesas…</button></div>`:"");
+    $("comboBox").innerHTML=`<div class="msg"><strong>Juntar mesas:</strong> toque nas mesas livres do mapa. Elas viram uma mesa só.<br>${ids.length?`Escolhidas: <strong>${ids.map(x=>x==="extra"?"mesa extra":x).join(", ")}</strong> = ${cap} lugares ${cap>=need.pessoas?"✓":`(faltam ${need.pessoas-cap})`}`:"Nenhuma escolhida ainda."}</div>
+      <div class="row" style="margin-top:8px"><button class="primary" data-multi="ok" ${ids.length<2||cap<need.pessoas?"disabled":""}>Juntar em uma mesa</button><button data-multi="extra">${multi.has("extra")?"Tirar":"Somar"} mesa extra (+2)</button><button data-multi="cancel">Voltar</button></div>`;}
+  else if(need){const n=lugares(need.pessoas),cabe=curTables().some(t=>tableState(t.id)==="livre"&&t.seats>=need.pessoas);
+    $("comboBox").innerHTML=`<div class="criar"><button class="${cabe&&need.pessoas<=4?"":"primary"}" data-addfor="${n}">Criar uma mesa de ${n} lugares para ${esc(need.nome)}</button>
+      ${need.pessoas>4?`<div class="pills">${co.map(c=>`<button data-combo="${c.id}">Juntar ${c.txt}</button>`).join("")}<button data-multi="start">Juntar outras mesas</button></div>`:""}</div>`;}
   drawSalao();
   $("comboBox").hidden=!need;
   if(multi)L.querySelectorAll(".tbl").forEach(g=>{if(multi.has(g.dataset.id))g.querySelector("rect").setAttribute("stroke","var(--sel)"),g.querySelector("rect").setAttribute("stroke-width","4");});
@@ -663,8 +667,27 @@ async function saveMapNow(){lastSave=Date.now();clearTimeout(saveMapNow.h);
   lastSave=Date.now();if(error)toast("Não salvou o salão: "+error.message);}
 function saveMap(){lastSave=Date.now();clearTimeout(saveMapNow.h);saveMapNow.h=setTimeout(saveMapNow,500);}
 async function loadSaloes(){const {data}=await sb.from("saloes").select("nome,mesas").order("nome");SALOES=data||[];drawSalao();}
-function newTable(seats){const used=new Set(MAPN.mesas.map(m=>m.id));let i=1;while(used.has("M"+i))i++;
-  const k=MAPN.mesas.length%6,t={id:"M"+i,seats,x:560+k*16,y:620+k*16,rot:0};MAPN.mesas.push(t);selT=t.id;saveMapNow();return t;}
+// A planta fixa vira "ajustado" (só nesta noite) quando alguém cria, junta ou arrasta mesa.
+function soltarPlanta(){if(!isFreeMap())MAPN={salao:"ajustado",mesas:TABLES.map(t=>({...t}))};}
+const VAGOS=[[835,650],[700,690],[560,620],[800,830],[620,460],[470,480],[720,600],[600,850]];
+function pontoVago(){const d=([x,y])=>Math.min(...MAPN.mesas.map(m=>Math.hypot(m.x-x,m.y-y)),999);return VAGOS.reduce((a,b)=>d(b)>d(a)?b:a);}
+const semNumero=id=>/^M\d+$/.test(id); // mesa criada que ainda não recebeu número
+function newTable(seats){soltarPlanta();const used=new Set(MAPN.mesas.map(m=>m.id));let i=1;while(used.has("M"+i))i++;
+  const [x,y]=pontoVago(),t={id:"M"+i,seats,x,y,rot:-43};MAPN.mesas.push(t);selT=t.id;saveMapNow();return t;}
+// Junta mesas em uma só, com um número só. As originais ficam guardadas em "partes" para poder separar depois.
+function juntar(ids,lug){soltarPlanta();const extra=ids.includes("extra"),L=ids.filter(x=>x!=="extra").map(id=>MAPN.mesas.find(m=>m.id===id));
+  if(L.some(t=>!t))return null;
+  const base=L.map(({partes,...t})=>t),n=lug||L.reduce((a,t)=>a+t.seats,0)+(extra?2:0),a=L[0],z=L[L.length-1];
+  const t={id:a.id,seats:n,x:Math.round(L.reduce((s,m)=>s+m.x,0)/L.length),y:Math.round(L.reduce((s,m)=>s+m.y,0)/L.length),
+    rot:L.length>1?Math.round(Math.atan2(z.y-a.y,z.x-a.x)*180/Math.PI-90):a.rot,partes:L.flatMap((m,i)=>m.partes||[base[i]])};
+  MAPN.mesas=MAPN.mesas.filter(m=>!L.includes(m)).concat(t);selT=t.id;saveMapNow();return t;}
+function porMesa(n){picked=null;multi=null;const t=newTable(n);setView("mapa");render();irAoMapa();toast(`Mesa de ${n} lugares no mapa. Arraste para o lugar e digite o número.`);return t;}
+$("paleta").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(!b)return;const n=+b.dataset.n;
+  if(!picked){porMesa(n);return;}
+  const o=picked.kind==="r"?R.find(r=>r.id===picked.id):W.find(w=>w.id===picked.id);
+  if(n<o.pessoas){toast(`${o.nome} tem ${o.pessoas} pessoas. Escolha uma mesa maior.`);return;}criarPara(n);});
+function criarPara(n){const t=newTable(n);assign(t.id,true);}
+$("montaBox").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(b)porMesa(+b.dataset.n);});
 function drawSalao(){
   if(drag)return; // não muda a altura da tela com a mesa na mão
   const names=["padrao","deck","vazio",...SALOES.map(s=>s.nome)];if(!names.includes(MAPN.salao))names.push(MAPN.salao);
@@ -672,7 +695,7 @@ function drawSalao(){
   const free=isFreeMap();$("salTools").hidden=!free;if(!free)return;
   $("addN").textContent=addN;
   const t=selT&&!picked?MAPN.mesas.find(m=>m.id===selT):null;$("tblEdit").hidden=!t;
-  if(t){if(document.activeElement!==$("edNum"))$("edNum").value=t.id;$("edN").textContent=t.seats;}
+  if(t){if(document.activeElement!==$("edNum"))$("edNum").value=semNumero(t.id)?"":t.id;$("edSep").hidden=!t.partes;$("edN").textContent=t.seats;}
   if(document.activeElement!==$("svName"))$("svName").value=["vazio","deck","ajustado"].includes(MAPN.salao)?"":MAPN.salao;
   const tot=MAPN.mesas.reduce((a,m)=>a+m.seats,0);
   $("svList").innerHTML=`<span class="hint" style="margin:0;align-self:center">${MAPN.mesas.length} ${MAPN.mesas.length===1?"mesa":"mesas"}, ${tot} lugares.</span>`
@@ -680,7 +703,7 @@ function drawSalao(){
 }
 $("salSeg").addEventListener("click",async e=>{const b=e.target.closest("button[data-sal]");if(!b)return;const nome=b.dataset.sal;if(nome===MAPN.salao)return;
   // Do ajustado para a planta fixa as mesas são as mesmas: quem está em mesa que existe na planta continua nela.
-  const mantem=nome==="padrao"&&MAPN.salao==="ajustado"&&[...R,...W].every(x=>!x.mesa||x.mesa.split("+").every(m=>m==="extra"||TABLES.some(t=>t.id===m)));
+  const mantem=nome==="padrao"&&MAPN.salao==="ajustado"&&[...R,...W].every(x=>!x.mesa||x.mesa.split("+").every(m=>m==="extra"||(TABLES.some(t=>t.id===m)&&MAPN.mesas.find(t=>t.id===m)?.shape)));
   const busy=mantem?0:R.filter(r=>r.mesa&&(r.status==="aguardando"||r.status==="chegou")).length+W.filter(w=>w.mesa&&w.modo!=="saiu").length;
   if(busy&&!confirm(`Trocar para "${salNome(nome)}" nesta noite?\n\n${busy} reserva(s) ou grupo(s) já têm mesa. Eles ficam sem mesa e você escolhe de novo no novo salão.`))return;
   const s=nome==="deck"?{mesas:DECK}:SALOES.find(x=>x.nome===nome);
@@ -690,23 +713,30 @@ $("salSeg").addEventListener("click",async e=>{const b=e.target.closest("button[
   await saveMapNow();toast(`${salNome(nome)} nesta noite.`);load();});
 $("addMinus").onclick=()=>{addN=Math.max(1,addN-1);drawSalao();};
 $("addPlus").onclick=()=>{addN=Math.min(40,addN+1);drawSalao();};
-$("addBtn").onclick=()=>{const t=newTable(addN);render();toast(`Mesa ${t.id} com ${t.seats} lugares. Arraste para o lugar certo e dê o número.`);};
+$("addBtn").onclick=()=>porMesa(addN);
 const selTable=()=>MAPN.mesas.find(m=>m.id===selT);
 $("edMinus").onclick=()=>{const t=selTable();if(t){t.seats=Math.max(1,t.seats-1);delete t.shape;saveMap();render();}};
 $("edPlus").onclick=()=>{const t=selTable();if(t){t.seats=Math.min(40,t.seats+1);delete t.shape;saveMap();render();}};
 $("edRot").onclick=()=>{const t=selTable();if(t){t.rot=((t.rot||0)+45)%180;saveMap();render();}};
-$("edOk").onclick=()=>{selT=null;render();};
+$("edOk").onclick=()=>{selT=null;setView("lista");render();};
+$("edSep").onclick=()=>{const t=selTable();if(!t?.partes)return;const o=whoAt(t.id);
+  if(o){toast(`A mesa ${t.id} está com ${o.nome}. Troque a mesa deles antes de separar.`);return;}
+  const usados=new Set(MAPN.mesas.filter(m=>m!==t).map(m=>m.id));
+  MAPN.mesas=MAPN.mesas.filter(m=>m!==t).concat(t.partes.filter(m=>!usados.has(m.id)));selT=null;saveMapNow();render();toast("Mesas separadas.");};
 $("edDel").onclick=()=>{const t=selTable();if(!t)return;const o=whoAt(t.id);
   if(o){toast(`A mesa ${t.id} está com ${o.nome}. Troque a mesa deles antes de tirar.`);return;}
   MAPN.mesas=MAPN.mesas.filter(m=>m!==t);selT=null;saveMapNow();render();toast(`Mesa ${t.id} tirada.`);};
 $("edNum").addEventListener("change",async()=>{const t=selTable();if(!t)return;const v=$("edNum").value.trim().toUpperCase(),old=t.id;
-  if(!v||v===old){$("edNum").value=old;return;}
-  if(MAPN.mesas.some(m=>m!==t&&m.id===v)){toast(`Já existe mesa ${v} neste salão.`);$("edNum").value=old;return;}
+  if(!v||v===old){$("edNum").value=semNumero(old)?"":old;return;}
+  if(v.includes("+")){toast("Use um número só para a mesa.");$("edNum").value=semNumero(old)?"":old;return;}
+  const outra=MAPN.mesas.find(m=>m!==t&&m.id===v);
+  if(outra){const o=whoAt(v);if(o){toast(`A mesa ${v} já está com ${o.nome}.`);$("edNum").value=semNumero(old)?"":old;return;}
+    t.partes=(t.partes||[]).concat(outra.partes||[outra]);MAPN.mesas=MAPN.mesas.filter(m=>m!==outra);} // o número passa para a mesa nova e a antiga, vazia, sai do mapa
   t.id=v;selT=v;await saveMapNow();
   const ren=m=>m.split("+").map(x=>x===old?v:x).join("+");
   for(const r of R)if(has(r.mesa,old)&&r.status!=="saiu")await upd("reservas",r.id,{mesa:ren(r.mesa)});
   for(const w of W)if(has(w.mesa,old)&&w.modo!=="saiu")await upd("fila",w.id,{mesa:ren(w.mesa)});
-  toast(`Mesa ${old} agora é ${v}.`);load();});
+  toast(`${semNumero(old)?"Mesa":`Mesa ${old} agora é`} ${v}${semNumero(old)?" pronta":""}.${outra?` A ${v} antiga, que estava livre, saiu do mapa.`:""}`);load();});
 $("svBtn").onclick=async()=>{const nome=$("svName").value.trim();
   if(!nome){toast("Dê um nome para o salão.");$("svName").focus();return;}
   if(["padrao","padrão","vazio","salão padrão","salão vazio","salão","deck","ajustado","salão ajustado","salão + deck","salão + deck ajustado"].includes(nome.toLowerCase())){toast("Esse nome já é usado. Escolha outro.");return;}
@@ -732,7 +762,7 @@ svgEl.addEventListener("pointerdown",e=>{if(picked||e.button!==0)return;
   drag={id:t.id,dx:p.x-t.x,dy:p.y-t.y,sx:e.clientX,sy:e.clientY,moved:false};try{svgEl.setPointerCapture(e.pointerId);}catch(_){}});
 svgEl.addEventListener("pointermove",e=>{if(!drag)return;
   if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6)return;
-  if(!isFreeMap()){MAPN={salao:"ajustado",mesas:TABLES.map(t=>({...t}))};render();}
+  if(!isFreeMap()){soltarPlanta();render();}
   const t=MAPN.mesas.find(m=>m.id===drag.id);if(!t){drag=null;return;}
   drag.moved=true;const p=svgPt(e);
   t.x=Math.round(Math.min(940,Math.max(150,p.x-drag.dx)));t.y=Math.round(Math.min(970,Math.max(130,p.y-drag.dy)));
@@ -745,10 +775,11 @@ svgEl.addEventListener("pointerup",()=>{if(!drag)return;const {id,moved}=drag;dr
 svgEl.addEventListener("pointercancel",()=>{if(drag&&drag.moved)saveMap();drag=null;render();});
 
 // ---------- ações ----------
-async function assign(mesa){multi=null;
-  const obj=picked.kind==="r"?R.find(r=>r.id===picked.id):W.find(w=>w.id===picked.id);const kind=picked.kind;picked=null;setView("lista");
+async function assign(mesa,fica){multi=null;
+  const obj=picked.kind==="r"?R.find(r=>r.id===picked.id):W.find(w=>w.id===picked.id);const kind=picked.kind;picked=null;if(!fica){selT=null;setView("lista");}else render();
   const ok=kind==="r"?await upd("reservas",obj.id,{mesa,vista:true}):await upd("fila",obj.id,{mesa,modo:"jantando"});
-  const nome=mesa.includes("+")?"montagem "+mesa.replace("+extra"," + mesa extra").split("+").join(" + "):"mesa "+mesa;
+  if(ok&&fica){const t=MAPN.mesas.find(m=>m.id===mesa);toast(`Mesa de ${t?.seats} lugares para ${obj.nome}. Arraste para o lugar e ${semNumero(mesa)?"digite":"confira"} o número.`);load();return;}
+  const nome="mesa "+mesa;
   if(ok){toast(kind==="r"?`${obj.nome} → ${nome}. ${waNum(obj.telefone)&&!obj.confirmada?" Agora toque em “Confirmar”.":""}`:`${obj.nome} → ${nome}`);load();}
 }
 $("comboBox").addEventListener("click",e=>{
@@ -757,17 +788,17 @@ $("comboBox").addEventListener("click",e=>{
     if(a==="start")multi=new Set();
     else if(a==="cancel")multi=null;
     else if(a==="extra"){multi.has("extra")?multi.delete("extra"):multi.add("extra");}
-    else if(a==="ok"){const ids=[...multi].filter(x=>x!=="extra").concat(multi.has("extra")?["extra"]:[]);multi=null;assign(ids.join("+"));return;}
+    else if(a==="ok"){const ids=[...multi].filter(x=>x!=="extra").concat(multi.has("extra")?["extra"]:[]);multi=null;const t=juntar(ids);if(t)assign(t.id,true);return;}
     drawMap();return;}
   const af=e.target.closest("button[data-addfor]");
-  if(af&&picked){const t=newTable(+af.dataset.addfor);toast(`Mesa ${t.id} criada. Depois arraste para o lugar certo.`);assign(t.id);return;}
-  const b=e.target.closest("button[data-combo]");if(b&&picked)assign(b.dataset.combo);});
+  if(af&&picked){criarPara(+af.dataset.addfor);return;}
+  const b=e.target.closest("button[data-combo]");if(b&&picked){const c=COMBOS.find(c=>c.id===b.dataset.combo),t=juntar(b.dataset.combo.split("+"),c?.seats);if(t)assign(t.id,true);}});
 $("map").addEventListener("click",async e=>{
   const g=e.target.closest(".tbl");if(!g||!picked)return;const id=g.dataset.id,t=curTables().find(t=>t.id===id);
   if(multi){if(tableState(id)!=="livre"){toast(`Mesa ${id} já está em uso.`);return;}multi.has(id)?multi.delete(id):multi.add(id);drawMap();return;}
   const obj=picked.kind==="r"?R.find(r=>r.id===picked.id):W.find(w=>w.id===picked.id);
   if(tableState(id)!=="livre"){toast(`Mesa ${id} já está em uso.`);return;}
-  if(t.seats<obj.pessoas){toast(isFreeMap()?`Mesa ${id} tem ${t.seats} lugares e o grupo tem ${obj.pessoas}. Coloque uma mesa maior ou junte mesas.`:`Mesa ${id} tem ${t.seats} lugares e o grupo tem ${obj.pessoas}. Escolha uma montagem acima do mapa.`);return;}
+  if(t.seats<obj.pessoas){toast(isFreeMap()?`Mesa ${id} tem ${t.seats} lugares e o grupo tem ${obj.pessoas}. Crie uma mesa maior ou junte mesas.`:`Mesa ${id} tem ${t.seats} lugares e o grupo tem ${obj.pessoas}. Crie uma mesa maior ou junte mesas.`);return;}
   assign(id);
 });
 $("resList").addEventListener("click",async e=>{
