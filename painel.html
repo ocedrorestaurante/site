@@ -13,7 +13,7 @@
 .stepper button{border:0;border-radius:0;width:46px;min-height:44px;font-size:22px;padding:0}
 .stepper output{min-width:42px;text-align:center;font-family:var(--mono);font-size:19px}
 #map{user-select:none;-webkit-user-select:none}.free-map .tbl{cursor:grab}@media(hover:hover) and (pointer:fine){#mapBox:not(.picking) .tbl{cursor:grab}}.free-map svg{touch-action:none}
-.t-name{font-size:13px;fill:var(--fg);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+.t-name{font-size:14px;font-weight:600;fill:#1d2421;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--paper);stroke-width:4px}
 #svList button.del{color:var(--bad)}
 .wx{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .wx-h{display:grid;gap:2px;justify-items:center;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:12px;color:var(--muted)}
@@ -640,7 +640,8 @@ function drawMap(){
   const need=picked?(picked.kind==="r"?R.find(r=>r.id===picked.id):W.find(w=>w.id===picked.id)):null;
   const free=isFreeMap();
   $("mapBox").classList.toggle("free-map",free&&!picked);$("mapBox").classList.toggle("picking",!!picked);
-  curTables().forEach(t=>{const [w,h]=t.shape?SIZE[t.shape]:freeDims(t.seats);const st=tableState(t.id);
+  // mesas com cliente por último, para o nome não ficar embaixo da mesa vizinha
+  [...curTables()].sort((a,b)=>!!whoAt(a.id)-!!whoAt(b.id)).forEach(t=>{const [w,h]=t.shape?SIZE[t.shape]:freeDims(t.seats);const st=tableState(t.id);
     const fill=st==="livre"?"var(--free)":st==="reservada"?"var(--warn)":"var(--ok)";
     const g=el("g",{class:"tbl"+(need&&st==="livre"&&t.seats>=need.pessoas?" target":""),transform:`translate(${t.x} ${t.y}) rotate(${t.rot||0})`,"data-id":t.id});
     if(!t.shape){const per=Math.ceil(t.seats/2);
@@ -649,7 +650,7 @@ function drawMap(){
     const isSel=free&&selT===t.id&&!picked;
     g.appendChild(el("rect",{x:-w/2,y:-h/2,width:w,height:h,rx:free?5:4,fill,stroke:isSel?"var(--sel)":"#fff","stroke-width":isSel?5:1.5}));
     const tx=el("text",{class:"t-num",transform:`rotate(${-(t.rot||0)})`});tx.textContent=semNumero(t.id)?"nº?":t.id;g.appendChild(tx);
-    if(!t.shape){const o=whoAt(t.id),s=el("text",{class:"t-name",y:h/2+22,transform:`rotate(${-(t.rot||0)})`});s.textContent=o?o.nome:t.seats+" lug.";g.appendChild(s);}
+    if(!t.shape){const o=whoAt(t.id),s=el("text",{class:"t-name",y:h/2+22,transform:`rotate(${-(t.rot||0)})`});s.textContent=o?(o.nome.length>15?o.nome.slice(0,14).trim()+"…":o.nome):t.seats+" lug.";g.appendChild(s);}
     L.appendChild(g);});
   $("pickBar").hidden=!need;if(need)$("pickTxt").textContent=`Mesa para ${need.nome} (${need.pessoas})`;
   $("mapHint").textContent=need?`${curTables().some(t=>tableState(t.id)==="livre"&&t.seats>=need.pessoas)?"Toque numa mesa com borda amarela ou crie uma do tamanho do grupo.":"Nenhuma mesa livre desse tamanho. Crie uma ou junte mesas."}`
