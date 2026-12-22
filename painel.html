@@ -19,7 +19,9 @@
 .wx-h{display:grid;gap:2px;justify-items:center;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:12px;color:var(--muted)}
 .wx-h .ic{font-size:22px;line-height:1.1}.wx-h strong{font-family:var(--mono);font-size:17px;color:var(--fg)}
 .wx-h .rain{font-family:var(--mono);color:var(--salao)}.wx-h.wet{border-color:var(--warn);background:#fdf6e9}
-.wx>.hint{grid-column:1/-1}</style>
+.wx>.hint{grid-column:1/-1}
+.item.canc{opacity:.8}.item.canc .who{text-decoration:line-through;font-weight:500}
+.toast button{margin-left:12px;min-height:40px;padding:6px 14px;font-weight:700}</style>
 </head>
 <body>
 <div class="wrap">
@@ -120,6 +122,11 @@
           <h2>Próximas noites</h2>
           <div class="list" id="upList"></div>
         </div>
+        <div class="card">
+          <h2>Reservas canceladas</h2>
+          <p class="hint" style="margin:0 0 8px">Últimos 60 dias e próximas noites. Para voltar uma reserva, toque em “Restaurar reserva”.</p>
+          <div class="list" id="cancList"></div>
+        </div>
       </div>
       <div style="display:grid;gap:16px;align-content:start;min-width:0">
         <div class="card">
@@ -170,7 +177,8 @@
 const sb=supabase.createClient(CFG.url,CFG.key);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,3500);}
+function toast(t,acao){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,acao?10000:3500);
+  if(acao){const b=document.createElement("button");b.textContent=acao.txt;b.onclick=()=>{e.hidden=true;acao.fn();};e.appendChild(b);}}
 
 const TABLES=[
  {id:"20",area:"salao",seats:4,x:767,y:744,rot:-43,shape:"q"},{id:"19",area:"salao",seats:4,x:703,y:676,rot:-43,shape:"q"},
@@ -198,7 +206,7 @@ function spNow(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{tim
 function spDate(off){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo"}).format(new Date(Date.now()+off*864e5));}
 function label(iso,i){const [y,m,d]=iso.split("-").map(Number);const s=new Date(Date.UTC(y,m-1,d,12)).toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"2-digit",timeZone:"UTC"});return i===0?"Hoje, "+s:i===1?"Amanhã, "+s:i===-1?"Ontem, "+s:s;}
 
-let gDay=spDate(0), R=[], W=[], E=[], NS_COUNT={}, picked=null, chan=null;
+let gDay=spDate(0), R=[], CANC=[], W=[], E=[], NS_COUNT={}, picked=null, chan=null;
 let MAPN={salao:"padrao",mesas:[]}, SALOES=[], selT=null, addN=4, lastSave=0; // salão da noite (padrão, vazio ou guardado)
 
 // ---------- login ----------
@@ -220,12 +228,12 @@ $("logout").onclick=async()=>{await sb.auth.signOut();if(chan)sb.removeChannel(c
 // ---------- dados ----------
 async function load(){
   const [r,w,e,mp]=await Promise.all([
-    sb.from("reservas").select("*").eq("dia",gDay).neq("status","cancelada").order("horario"),
+    sb.from("reservas").select("*").eq("dia",gDay).order("horario"),
     sb.from("fila").select("*").eq("dia",gDay).neq("modo","saiu").order("chegada"),
     sb.from("eventos").select("*").order("contatado").order("criado_em",{ascending:false}).limit(30),
     sb.from("mapa_noite").select("salao,mesas").eq("dia",gDay).maybeSingle()]);
   if(r.error){toast("Erro ao carregar reservas. Confira a internet.");return;}
-  R=r.data;W=w.data||[];E=e.data||[];if(tab==="agenda")loadUp();
+  R=r.data.filter(x=>x.status!=="cancelada");CANC=r.data.filter(x=>x.status==="cancelada");W=w.data||[];E=e.data||[];if(tab==="agenda")loadUp();
   if(!drag&&Date.now()-lastSave>1500){MAPN=mp&&mp.data?{salao:mp.data.salao,mesas:mp.data.mesas||[]}:{salao:"padrao",mesas:[]};if(selT&&!MAPN.mesas.some(m=>m.id===selT))selT=null;}
   const phones=[...new Set(R.map(x=>x.telefone).filter(t=>String(t||"").replace(/\D/g,"").length>=10))];
   NS_COUNT={};
@@ -247,9 +255,9 @@ async function buildNights(){
   const offs=[-1,...Array(14).keys()], all=offs.map(spDate);
   const {data}=await sb.rpc("dias_abertos",{p_de:all[0],p_ate:all[all.length-1]});
   const open=new Set(data||[]);
-  if(!all.includes(gDay))gDay=spDate(0);
   $("gDate").innerHTML=offs.map((i,k)=>[all[k],i]).filter(([d,i])=>i===0||d===gDay||open.has(d))
-    .map(([d,i])=>`<option value="${d}" ${d===gDay?"selected":""}>${label(d,i)}${open.has(d)?"":" · fechado"}</option>`).join("");
+    .map(([d,i])=>`<option value="${d}" ${d===gDay?"selected":""}>${label(d,i)}${open.has(d)?"":" · fechado"}</option>`).join("")
+    +(all.includes(gDay)?"":`<option value="${gDay}" selected>${fmtDia(gDay)}</option>`);
 }
 // ---------- dias de funcionamento ----------
 const WD=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
@@ -363,6 +371,38 @@ function remLink(r){
   return `<a class="wbtn wrem" style="background:var(--warn)" href="https://wa.me/${num}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${r.lembrada?"Lembrete enviado ✓":"Lembrar no WhatsApp"}</a>`;
 }
 
+// ---------- canceladas: histórico e desfazer ----------
+function cancCard(r,comDia){
+  return `<div class="item canc" data-c="${r.id}"><span class="who">${esc(r.nome)}</span><span class="status s-closed">Cancelada</span>
+    <span class="meta">${comDia===true?fmtDia(r.dia)+" · ":""}${r.pessoas} pessoa(s) · ${r.horario} · ${r.area==="deck"?"Deck":"Salão"}${r.mesa?` · estava na mesa ${r.mesa.replace("+extra"," + extra")}`:""} · ${esc(r.telefone)}${r.obs?`<br>${esc(r.obs)}`:""}</span>
+    <span class="acts"><button data-act="restore">Restaurar reserva</button></span></div>`;
+}
+// Volta a reserva para "Aguardando". Só devolve a mesa se ela ainda existir no salão da noite e estiver livre.
+async function restore(id){
+  const {data:c,error}=await sb.from("reservas").select("*").eq("id",id).maybeSingle();
+  if(error||!c){toast("Não restaurou. Confira a internet e tente de novo.");return;}
+  if(c.status!=="cancelada"){toast(`A reserva de ${c.nome} já está ativa.`);load();return;}
+  const [rs,ws,mp]=await Promise.all([
+    sb.from("reservas").select("area,pessoas,mesa,status").eq("dia",c.dia).in("status",["aguardando","chegou","saiu"]),
+    sb.from("fila").select("mesa").eq("dia",c.dia).neq("modo","saiu"),
+    sb.from("mapa_noite").select("salao,mesas").eq("dia",c.dia).maybeSingle()]);
+  if(rs.error||ws.error||mp.error){toast("Não restaurou. Confira a internet e tente de novo.");return;}
+  let mesa=c.mesa;
+  if(mesa){
+    const existem=mp.data&&mp.data.salao!=="padrao"?(mp.data.mesas||[]).map(m=>m.id):TABLES.map(t=>t.id);
+    const usadas=[...rs.data.filter(r=>r.status!=="saiu"),...ws.data].flatMap(x=>x.mesa?x.mesa.split("+"):[]);
+    if(mesa.split("+").some(m=>m!=="extra"&&(!existem.includes(m)||usadas.includes(m))))mesa=null;
+  }
+  const {data:ok,error:e2}=await sb.from("reservas").update({status:"aguardando",mesa}).eq("id",id).eq("status","cancelada").select("id");
+  if(e2||!ok){toast("Não restaurou: "+(e2?.message||"tente de novo."));return;}
+  if(!ok.length){toast(`A reserva de ${c.nome} já está ativa.`);load();return;}
+  const total=rs.data.filter(r=>r.area===c.area).reduce((s,r)=>s+r.pessoas,0)+c.pessoas;
+  toast(`Reserva de ${c.nome} voltou${c.dia===gDay?"":" para "+fmtDia(c.dia)}.`
+    +(mesa?` Mesa ${mesa.replace("+extra"," + extra")}.`:c.mesa?` A mesa ${c.mesa.replace("+extra"," + extra")} não está mais livre: escolha outra.`:" Está sem mesa: escolha uma.")
+    +(total>CAP[c.area]?` Atenção: passou da capacidade (${total} de ${CAP[c.area]} lugares).`:""));
+  load();
+}
+
 // ---------- tela ----------
 function render(){
   const sal=seats("salao"),deck=seats("deck");
@@ -383,13 +423,14 @@ function render(){
       <span class="meta">${r.pessoas} pessoa(s) · ${r.horario} · ${r.area==="deck"?"Deck":"Salão"} · ${r.mesa?`<span class="tag">Mesa ${r.mesa.replace("+extra"," + extra")}</span>`:"sem mesa"} · ${r.origem==="link"?"pelo link":"WhatsApp"} · ${esc(r.telefone)} ${nf?`<span class="flag">${nf} falta(s) antes</span>`:""}${r.obs?`<br>${esc(r.obs)}`:""}</span>
       ${r.status==="nao_veio"||r.status==="saiu"?"":`<span class="acts">${isLate(r)?`<button class="primary" data-act="noshow">Confirmar que não vem</button>`:""}<button data-act="pick">${r.mesa?"Trocar mesa":"Escolher mesa"}</button>${r.status==="aguardando"?`<button data-act="arrive">Chegou</button>`:""}<button data-act="edit">Editar</button>${r.status==="aguardando"?`<button data-act="cancel">Cancelar</button>`:""}${r.status==="chegou"?`<button data-act="leave">Liberar mesa</button>`:""}${r.mesa&&r.status==="aguardando"&&!isLate(r)?confLink(r):""}${r.status==="aguardando"&&r.dia===spNow().day&&!isLate(r)?remLink(r):""}</span>`}
     </div>`;};
-  const sec=(t,cls,arr,extra)=>`<div class="sec"><div class="sec-h ${cls}">${t} <span class="tag">${arr.length}</span></div>${extra||""}${arr.length?arr.map(card).join(""):`<p class="hint" style="margin:0">Nenhuma.</p>`}</div>`;
-  $("resList").innerHTML=R.length?(
+  const sec=(t,cls,arr,extra,fn=card)=>`<div class="sec"><div class="sec-h ${cls}">${t} <span class="tag">${arr.length}</span></div>${extra||""}${arr.length?arr.map(fn).join(""):`<p class="hint" style="margin:0">Nenhuma.</p>`}</div>`;
+  const canc=CANC.length?sec("Canceladas","",CANC,"",cancCard):"";
+  $("resList").innerHTML=(R.length?(
     (grpLate.length?sec("Não chegaram · confirmar","s-closed",grpLate,`<p class="hint" style="margin:0 0 6px">Passou das 20h30. Toque em “Confirmar que não vem” para liberar a mesa, ou em “Chegou”.</p>`):"")
     +sec("Aguardando","s-warn",grpWait)
     +sec("Chegaram","s-open",grpIn)
     +(grpNo.length?sec("Não vieram","",grpNo):"")
-  ):`<p class="hint">Nenhuma reserva nessa noite.</p>`;
+  ):`<p class="hint">Nenhuma reserva nessa noite.</p>`)+canc;
   const Ws=W.slice().sort((a,b)=>((a.modo==="esperando"&&!a.mesa)?0:1)-((b.modo==="esperando"&&!b.mesa)?0:1)||a.chegada.localeCompare(b.chegada));
   $("walkList").innerHTML=W.length?Ws.map(w=>`<div class="item ${picked?.kind==="w"&&picked.id===w.id?"sel":""}" data-w="${w.id}">
       <span class="who">${esc(w.nome)}</span><span class="status ${w.modo==="esperando"?"s-warn":"s-open"}">${w.mesa?"Mesa "+w.mesa.replace("+extra"," + extra"):w.modo==="esperando"?"Esperando":"Jantando"}</span>
@@ -541,6 +582,8 @@ $("map").addEventListener("click",async e=>{
   assign(id);
 });
 $("resList").addEventListener("click",async e=>{
+  const cb=e.target.closest("[data-c] button[data-act=restore]");
+  if(cb){cb.disabled=true;await restore(cb.closest("[data-c]").dataset.c);cb.disabled=false;return;}
   const it=e.target.closest("[data-r]");if(!it)return;const r=R.find(x=>x.id===it.dataset.r);
   if(e.target.closest("a.wconf")){upd("reservas",r.id,{confirmada:true,vista:true}).then(()=>setTimeout(load,500));return;}
   if(e.target.closest("a.wrem")){upd("reservas",r.id,{lembrada:true}).then(()=>setTimeout(load,500));return;}
@@ -549,9 +592,12 @@ $("resList").addEventListener("click",async e=>{
   const a=b.dataset.act;
   if(a==="pick"){multi=null;picked={kind:"r",id:r.id};render();$("map").scrollIntoView({behavior:"smooth",block:"center"});if(r.mesa)toast(`Escolha a nova mesa para ${r.nome}. A mesa ${r.mesa} só é liberada quando você escolher a nova.`);return;}
   if(a==="edit"){openForm("r",r);return;}
-  const patch={arrive:{status:"chegou",vista:true},cancel:{status:"cancelada",mesa:null},leave:{status:"saiu"},noshow:{status:"nao_veio",mesa:null}}[a];
+  const patch={arrive:{status:"chegou",vista:true},cancel:{status:"cancelada"},leave:{status:"saiu"},noshow:{status:"nao_veio",mesa:null}}[a];
   if(a==="noshow")toast(`${r.nome}: não veio. ${r.mesa?"Mesa "+r.mesa+" liberada.":""}`);
-  if(await upd("reservas",r.id,patch))load();
+  if(!await upd("reservas",r.id,patch))return;
+  if(a==="cancel"){if(picked?.id===r.id){picked=null;multi=null;}
+    toast(`Reserva de ${r.nome} cancelada.`,{txt:"Desfazer",fn:()=>restore(r.id)});}
+  load();
 });
 $("walkList").addEventListener("click",async e=>{
   const b=e.target.closest("button[data-act]");if(!b)return;const w=W.find(x=>x.id===e.target.closest("[data-w]").dataset.w);const a=b.dataset.act;
@@ -617,10 +663,17 @@ document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.cl
 function showTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
   document.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==t);
   if(t==="agenda")loadUp();if(t==="relatorio")loadReport();if(t==="ajustes"){loadExc();loadNtfy();}}
-function goNight(d){gDay=d;picked=null;buildNights().then(()=>{if(![...$("gDate").options].some(o=>o.value===d))$("gDate").insertAdjacentHTML("beforeend",`<option value="${d}">${fmtDia(d)}</option>`);$("gDate").value=d;});load();showTab("noite");}
+function goNight(d){gDay=d;picked=null;buildNights().then(()=>{if(![...$("gDate").options].some(o=>o.value===d))$("gDate").insertAdjacentHTML("beforeend",`<option value="${d}">${fmtDia(d)}</option>`);$("gDate").value=d;});showTab("noite");load();}
 
 // ---------- agenda: próximas noites ----------
+async function loadCanc(){
+  const {data,error}=await sb.from("reservas").select("*").eq("status","cancelada").gte("dia",spDate(-60)).order("dia",{ascending:false}).order("horario").limit(100);
+  $("cancList").innerHTML=error?`<p class="hint">Erro ao carregar as canceladas.</p>`:data.length?data.map(r=>cancCard(r,true)).join(""):`<p class="hint">Nenhuma reserva cancelada.</p>`;
+}
+$("cancList").addEventListener("click",async e=>{const b=e.target.closest("button[data-act=restore]");if(!b)return;
+  b.disabled=true;await restore(b.closest("[data-c]").dataset.c);b.disabled=false;});
 async function loadUp(){
+  loadCanc();
   const de=spDate(0),ate=spDate(20);
   const [{data:rows},{data:open}]=await Promise.all([
     sb.from("reservas").select("dia,pessoas,area,status,origem").gte("dia",de).lte("dia",ate).in("status",["aguardando","chegou","saiu"]),
